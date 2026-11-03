@@ -2,23 +2,38 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://blog.onebyte.win/tags/agent/</loc>
+    <lastmod>2026-11-03T19:38:04+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/post/sandbox/</loc>
+    <lastmod>2026-11-03T19:38:04+08:00</lastmod>
+  </url><url>
     <loc>https://blog.onebyte.win/categories/</loc>
-    <lastmod>2026-11-03T19:08:43+08:00</lastmod>
+    <lastmod>2026-11-03T19:38:04+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/</loc>
+    <lastmod>2026-11-03T19:38:04+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/categories/linux/</loc>
+    <lastmod>2026-11-03T19:38:04+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/tags/linux/</loc>
+    <lastmod>2026-11-03T19:38:04+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/post/</loc>
+    <lastmod>2026-11-03T19:38:04+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/tags/sandbox/</loc>
+    <lastmod>2026-11-03T19:38:04+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/tags/</loc>
+    <lastmod>2026-11-03T19:38:04+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/tags/go/</loc>
     <lastmod>2026-07-13T21:17:33+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/post/go/interface/</loc>
     <lastmod>2026-07-13T21:17:33+08:00</lastmod>
-  </url><url>
-    <loc>https://blog.onebyte.win/</loc>
-    <lastmod>2026-11-03T19:08:43+08:00</lastmod>
-  </url><url>
-    <loc>https://blog.onebyte.win/post/</loc>
-    <lastmod>2026-11-03T19:08:43+08:00</lastmod>
-  </url><url>
-    <loc>https://blog.onebyte.win/tags/</loc>
-    <lastmod>2026-11-03T19:08:43+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/categories/%E5%90%8E%E7%AB%AF%E5%BC%80%E5%8F%91/</loc>
     <lastmod>2026-07-13T21:17:33+08:00</lastmod>
