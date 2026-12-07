@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>RAG on Leon Li</title>
+    <link>https://blog.onebyte.win/tags/rag/</link>
+    <description>Recent content in RAG on Leon Li</description>
+    <generator>Hugo</generator>
+    <language>zh</language>
+    <lastBuildDate>Mon, 07 Dec 2026 12:09:53 +0800</lastBuildDate>
+    <atom:link href="https://blog.onebyte.win/tags/rag/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>大模型系统学习路线：从底层原理到 Agent 工程</title>
+      <link>https://blog.onebyte.win/post/llm/llm-learning-roadmap/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/post/llm/llm-learning-roadmap/</guid>
+      <description>面向具备后端基础的开发者，用 60 天串联大模型原理、推理服务、应用开发与 Agent 工程，并以手写 Mini GPT 与 Mini Codex 作为实践产出。</description>
+    </item>
+  </channel>
+</rss>

@@ -6,13 +6,34 @@
     <description>Recent content in Tags on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Tue, 03 Nov 2026 19:38:04 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 12:09:53 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/tags/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Agent</title>
       <link>https://blog.onebyte.win/tags/agent/</link>
-      <pubDate>Tue, 03 Nov 2026 00:00:00 +0000</pubDate>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/tags/agent/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>LLM</title>
+      <link>https://blog.onebyte.win/tags/llm/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/llm/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>RAG</title>
+      <link>https://blog.onebyte.win/tags/rag/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/rag/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Transformer</title>
+      <link>https://blog.onebyte.win/tags/transformer/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/transformer/</guid>
       <description></description>
     </item>
     <item>

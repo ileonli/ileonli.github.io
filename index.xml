@@ -6,14 +6,21 @@
     <description>Recent content on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Tue, 03 Nov 2026 19:38:04 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 12:09:53 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/index.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Agent 时代的 Sandbox</title>
+      <title>大模型系统学习路线：从底层原理到 Agent 工程</title>
+      <link>https://blog.onebyte.win/post/llm/llm-learning-roadmap/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/post/llm/llm-learning-roadmap/</guid>
+      <description>面向具备后端基础的开发者，用 60 天串联大模型原理、推理服务、应用开发与 Agent 工程，并以手写 Mini GPT 与 Mini Codex 作为实践产出。</description>
+    </item>
+    <item>
+      <title>沙箱技术</title>
       <link>https://blog.onebyte.win/post/sandbox/</link>
       <pubDate>Tue, 03 Nov 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/post/sandbox/</guid>
-      <description>Agent 时代的沙箱</description>
+      <description>Agent 时代的沙箱技术</description>
     </item>
     <item>
       <title>Go 接口机制</title>
@@ -89,9 +96,9 @@
     </item>
     <item>
       <title>Caddy HTTP Server</title>
-      <link>https://blog.onebyte.win/post/caddy-http-server/</link>
+      <link>https://blog.onebyte.win/post/caddy/</link>
       <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
-      <guid>https://blog.onebyte.win/post/caddy-http-server/</guid>
+      <guid>https://blog.onebyte.win/post/caddy/</guid>
       <description>一篇讲清楚 Caddy 是什么、适合做什么，以及如何快速搭建 HTTP 服务和反向代理的入门文章</description>
     </item>
     <item>

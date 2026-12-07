@@ -6,14 +6,14 @@
     <description>Recent content in Linux on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Tue, 03 Nov 2026 19:38:04 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 12:09:53 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/categories/linux/index.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Agent 时代的 Sandbox</title>
+      <title>沙箱技术</title>
       <link>https://blog.onebyte.win/post/sandbox/</link>
       <pubDate>Tue, 03 Nov 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/post/sandbox/</guid>
-      <description>Agent 时代的沙箱</description>
+      <description>Agent 时代的沙箱技术</description>
     </item>
   </channel>
 </rss>
