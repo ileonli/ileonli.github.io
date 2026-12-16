@@ -6,8 +6,17 @@
     <description>Recent content in Posts on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Mon, 07 Dec 2026 12:09:53 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 11:37:39 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/post/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>大模型基础原理</title>
+      <link>https://blog.onebyte.win/post/llm/llm-fundamentals/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/post/llm/llm-fundamentals/</guid>
+      <description>&lt;h2 id=&#34;概览&#34;&gt;概览&lt;/h2&gt;
+&lt;h3 id=&#34;大模型是什么&#34;&gt;大模型是什么&lt;/h3&gt;
+&lt;p&gt;大语言模型（Large Language Model，简称 LLM）是一类基于深度神经网络，通过大规模语料训练而成的语言模型。可以完成各种复杂的任务，例如回答问题、撰写文章、编写代码、求解数学问题等。随着多模态技术的发展，部分模型还具备了理解和处理图像、音频、视频等多种形式数据的能力。&lt;/p&gt;</description>
+    </item>
     <item>
       <title>大模型系统学习路线：从底层原理到 Agent 工程</title>
       <link>https://blog.onebyte.win/post/llm/llm-learning-roadmap/</link>
@@ -107,6 +116,25 @@
       <pubDate>Thu, 30 Apr 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/post/ad-delivery-basics/</guid>
       <description>广告投放的基础知识</description>
+    </item>
+    <item>
+      <title></title>
+      <link>https://blog.onebyte.win/post/llm/agent/%E5%A4%A7%E7%BA%B2/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/post/llm/agent/%E5%A4%A7%E7%BA%B2/</guid>
+      <description>&lt;p&gt;主线：为什么 Agent 能完成负责的任务？&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;模型调用
+&lt;ul&gt;
+&lt;li&gt;API 格式&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;模型压缩算法
+&lt;ul&gt;
+&lt;li&gt;为什么需要压缩模型？&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ol&gt;</description>
     </item>
   </channel>
 </rss>

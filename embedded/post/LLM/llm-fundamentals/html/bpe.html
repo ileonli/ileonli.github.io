@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字节级 BPE 训练演示</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: rgba(24, 24, 27, 0.10);
+    --accent: #2563eb;
+    --accent-on: #ffffff;
+    --accent-soft: rgba(37, 99, 235, 0.10);
+    --success: #16a34a;
+    --tok-1: 355 75%;
+    --tok-2: 25 85%;
+    --tok-3: 150 70%;
+    --tok-4: 200 80%;
+    --tok-5: 265 70%;
+    --tok-6: 330 70%;
+    --tok-neutral: 220 8%;
+    --cat-text-l: 38%;
+    --cat-bg-l: 95%;
+    --radius: 8px;
+    --radius-card: 12px;
+    --radius-full: 999px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: rgba(250, 250, 250, 0.12);
+      --accent: #60a5fa;
+      --accent-on: #0a0a0a;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --success: #4ade80;
+      --cat-text-l: 74%;
+      --cat-bg-l: 22%;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  h1, h2, h3, p, ol { margin: 0; }
+  button, textarea { font: inherit; }
+  button, textarea, .workspace > *, .sample, .pair { min-width: 0; }
+  .panel {
+    display: grid;
+    gap: 20px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .heading { display: grid; gap: 4px; }
+  h1 { font-size: 16px; line-height: 24px; font-weight: 600; }
+  h2, h3 { font-size: 14px; line-height: 22px; font-weight: 600; }
+  .muted { color: var(--muted); font-size: 12px; line-height: 18px; }
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    padding: 0;
+    list-style: none;
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 78px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .stage:not(:last-child)::after {
+    position: absolute;
+    right: -16px;
+    top: 50%;
+    transform: translateY(-50%);
+    content: "→";
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .stage.active { border-color: var(--accent); }
+  .stage-top { display: flex; align-items: center; gap: 8px; }
+  .stage-number, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage-number { color: var(--muted); font-size: 12px; }
+  .stage-name { font-size: 13px; font-weight: 600; }
+  .field { display: grid; gap: 8px; }
+  .field-top, .section-head, .sample-head, .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .field-top { flex-wrap: wrap; }
+  .field-label { font-weight: 500; }
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 92px;
+    padding: 8px 12px;
+    resize: vertical;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  textarea:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .toolbar { flex-wrap: wrap; justify-content: flex-start; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    padding: 6px 12px;
+    color: var(--accent-on);
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--text); }
+  button.outline { color: var(--text); background: transparent; border-color: var(--border); }
+  button.ghost { color: var(--muted); background: transparent; border-color: transparent; }
+  button.outline:hover, button.ghost:hover { color: var(--text); background: var(--surface-muted); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  .next-action { margin-left: auto; }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .metric { display: grid; gap: 4px; min-width: 0; padding: 12px; }
+  .metric + .metric { border-left: 1px solid var(--border); }
+  .metric-value { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .metric-value small { color: var(--muted); font: inherit; font-size: 12px; }
+  .section { display: grid; align-content: start; gap: 12px; }
+  .section-head { align-items: baseline; flex-wrap: wrap; }
+  .pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pair {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .pair.best { border-color: var(--accent); }
+  .pair.applied { border-color: var(--success); }
+  .pair-tokens { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .pair-meta { display: flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; }
+  .pair-count { font-size: 13px; font-weight: 500; }
+  .badge {
+    padding: 1px 6px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .empty {
+    padding: 12px;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .pairs > .empty { grid-column: 1 / -1; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
+  .samples { display: grid; gap: 12px; }
+  .sample { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); }
+  .sample-head { align-items: flex-start; }
+  .sample-text { overflow-wrap: anywhere; font-size: 13px; font-weight: 500; }
+  .sample-count { white-space: nowrap; }
+  .tokens { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .token {
+    --cat: var(--tok-neutral);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    padding: 3px 6px;
+    color: hsl(var(--cat) var(--cat-text-l));
+    background: hsl(var(--cat) var(--cat-bg-l));
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-size: 13px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s ease;
+  }
+  .token-label { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+  .token-id { font-size: 12px; line-height: 18px; }
+  .tok-c1 { --cat: var(--tok-1); }
+  .tok-c2 { --cat: var(--tok-2); }
+  .tok-c3 { --cat: var(--tok-3); }
+  .tok-c4 { --cat: var(--tok-4); }
+  .tok-c5 { --cat: var(--tok-5); }
+  .tok-c6 { --cat: var(--tok-6); }
+  .token.hit { outline: 2px solid var(--accent); outline-offset: 0; }
+  .token.merged { outline: 2px solid var(--success); outline-offset: 0; }
+  .base-vocab { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); }
+  .base-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  details { min-width: 0; }
+  summary { color: var(--muted); font-size: 12px; line-height: 18px; cursor: pointer; }
+  .base-tokens { margin-top: 12px; }
+  .vocab-list { min-width: 0; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 20px; }
+  th { padding: 0 8px 8px; color: var(--muted); font-size: 12px; font-weight: 500; text-align: left; }
+  td { padding: 8px; vertical-align: top; }
+  th, td { border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { width: 64px; padding-left: 0; }
+  th:last-child, td:last-child { padding-right: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .byte-list { margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; font-size: 12px; line-height: 18px; }
+  .vocab-empty { padding: 12px 0; color: var(--muted); }
+  .status { padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; line-height: 20px; }
+  @media (max-width: 680px) {
+    .panel { gap: 20px; padding: 16px; }
+    .workspace { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .stage { padding: 12px 8px; }
+    .stage-name { font-size: 13px; }
+    .next-action { width: 100%; margin-left: 0; }
+  }
+  @media (max-width: 480px) {
+    .stages { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .stage { min-height: 68px; padding: 12px; }
+    .stage:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -18px; transform: translateX(50%); }
+    .metrics { grid-template-columns: minmax(0, 1fr); }
+    .metric { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .metric + .metric { border-left: 0; border-top: 1px solid var(--border); }
+    .pairs { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <header class="heading">
+    <h1>字节级 BPE 训练</h1>
+    <p class="muted">从 UTF-8 字节开始，逐轮合并高频相邻对并扩充词表</p>
+  </header>
+
+  <ol class="stages" aria-label="BPE 训练步骤">
+    <li class="stage active" data-stage="0" aria-current="step">
+      <div class="stage-top"><span class="stage-number">01</span><span class="stage-name">初始化词表</span></div>
+      <p class="muted">256 个单字节 Token</p>
+    </li>
+    <li class="stage" data-stage="1">
+      <div class="stage-top"><span class="stage-number">02</span><span class="stage-name">统计相邻对</span></div>
+      <p class="muted">按出现次数选出最高频项</p>
+    </li>
+    <li class="stage" data-stage="2">
+      <div class="stage-top"><span class="stage-number">03</span><span class="stage-name">合并与更新</span></div>
+      <p class="muted">替换命中位置，更新词表</p>
+    </li>
+  </ol>
+
+  <div class="field">
+    <div class="field-top">
+      <label class="field-label" for="corpus">训练语料</label>
+      <span class="muted">每行一条样本，重复行计入频次</span>
+    </div>
+    <textarea id="corpus" rows="3" maxlength="800" spellcheck="false">我喜欢人工智能
+人工智能
+人工智能
+智能体
+智能体</textarea>
+  </div>
+
+  <div class="toolbar" role="group" aria-label="演示控制">
+    <div class="controls">
+      <button id="play" type="button">播放</button>
+      <button id="next" class="outline" type="button">下一步</button>
+      <button id="reset" class="ghost" type="button">重置</button>
+    </div>
+    <span id="next-action" class="next-action muted">下一步：统计相邻对</span>
+  </div>
+
+  <div class="metrics" aria-label="训练进度">
+    <div class="metric"><span class="muted">词表大小</span><span id="vocab-size" class="metric-value mono">256 <small>/ 268</small></span></div>
+    <div class="metric"><span class="muted">语料 Token 数</span><span id="token-count" class="metric-value mono">63 → 63</span></div>
+    <div class="metric"><span class="muted">已完成合并</span><span id="merge-count" class="metric-value mono">0 <small>/ 12</small></span></div>
+  </div>
+
+  <section class="section" aria-labelledby="pairs-heading">
+    <div class="section-head">
+      <h2 id="pairs-heading">本轮候选对</h2>
+      <span class="muted">展示前 4 项，同频时按 Token ID 排序</span>
+    </div>
+    <div id="pairs" class="pairs"></div>
+    <p id="pair-note" class="muted">不跨样本边界统计或合并</p>
+  </section>
+
+  <div class="workspace">
+    <section class="section" aria-labelledby="samples-heading">
+      <div class="section-head"><h2 id="samples-heading">语料切分</h2><span class="muted">相同样本合并展示</span></div>
+      <p class="muted">数字表示字节内容，完整的 UTF-8 片段显示为文本</p>
+      <div id="samples" class="samples"></div>
+    </section>
+    <section class="section" aria-labelledby="vocab-heading">
+      <div class="section-head"><h2 id="vocab-heading">词表</h2><span class="muted">Token 与 ID 的对应关系</span></div>
+      <div class="base-vocab">
+        <div class="base-summary"><h3>基础词表</h3><span class="badge">256 个 Token</span></div>
+        <p class="muted">ID 0–255 分别对应字节值 0–255</p>
+        <details>
+          <summary id="base-summary">查看本语料使用的基础 Token</summary>
+          <div id="base-tokens" class="base-tokens tokens"></div>
+        </details>
+      </div>
+      <div class="section-head"><h3>新增 Token</h3><span id="added-count" class="badge">0 个</span></div>
+      <div class="vocab-list">
+        <table aria-label="新增词表">
+          <thead><tr><th scope="col">Token ID</th><th scope="col">Token 内容</th></tr></thead>
+          <tbody id="vocab"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+</main>
+<script async src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+<script>
+  const BASE_SIZE = 256;
+  const MAX_MERGES = 12;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+
+  class BPETrainer {
+    constructor(text) {
+      this.vocab = new Map();
+      this.byBytes = new Map();
+      for (let id = 0; id < BASE_SIZE; id++) {
+        this.vocab.set(id, [id]);
+        this.byBytes.set(String(id), id);
+      }
+      const frequencies = new Map();
+      for (const line of text.split(/\r?\n/)) {
+        if (line.trim()) frequencies.set(line, (frequencies.get(line) || 0) + 1);
+      }
+      this.samples = Array.from(frequencies, ([text, frequency]) => {
+        const ids = Array.from(encoder.encode(text));
+        return { text, frequency, ids, initialLength: ids.length };
+      });
+      this.initialCount = this.tokenCount();
+      this.baseIds = Array.from(new Set(this.samples.flatMap(sample => sample.ids))).sort((a, b) => a - b);
+      this.history = [];
+    }
+
+    tokenCount() {
+      return this.samples.reduce((total, sample) => total + sample.ids.length * sample.frequency, 0);
+    }
+
+    pairs() {
+      const counts = new Map();
+      for (const sample of this.samples) {
+        for (let i = 0; i < sample.ids.length - 1; i++) {
+          const left = sample.ids[i];
+          const right = sample.ids[i + 1];
+          const key = left + ":" + right;
+          if (!counts.has(key)) counts.set(key, { key, left, right, count: 0 });
+          counts.get(key).count += sample.frequency;
+        }
+      }
+      return Array.from(counts.values()).sort((a, b) => b.count - a.count || a.left - b.left || a.right - b.right);
+    }
+
+    hits(pair) {
+      const positions = new Set();
+      let replacements = 0;
+      this.samples.forEach((sample, row) => {
+        for (let i = 0; i < sample.ids.length - 1; i++) {
+          if (sample.ids[i] === pair.left && sample.ids[i + 1] === pair.right) {
+            positions.add(row + ":" + i);
+            positions.add(row + ":" + (i + 1));
+            replacements += sample.frequency;
+            i++;
+          }
+        }
+      });
+      return { positions, replacements };
+    }
+
+    merge(pair) {
+      const bytes = this.vocab.get(pair.left).concat(this.vocab.get(pair.right));
+      const key = bytes.join(",");
+      const existing = this.byBytes.get(key);
+      const added = existing === undefined;
+      const id = added ? this.vocab.size : existing;
+      if (added) {
+        this.vocab.set(id, bytes);
+        this.byBytes.set(key, id);
+      }
+      let replacements = 0;
+      const positions = new Set();
+      this.samples.forEach((sample, row) => {
+        const next = [];
+        for (let i = 0; i < sample.ids.length; i++) {
+          if (sample.ids[i] === pair.left && sample.ids[i + 1] === pair.right) {
+            positions.add(row + ":" + next.length);
+            next.push(id);
+            replacements += sample.frequency;
+            i++;
+          } else {
+            next.push(sample.ids[i]);
+          }
+        }
+        sample.ids = next;
+      });
+      const entry = { id, left: pair.left, right: pair.right, frequency: pair.count, replacements, added };
+      this.history.push(entry);
+      return { entry, positions };
+    }
+  }
+
+  const corpusInput = document.getElementById("corpus");
+  const playButton = document.getElementById("play");
+  const nextButton = document.getElementById("next");
+  const resetButton = document.getElementById("reset");
+  const pairsBox = document.getElementById("pairs");
+  const samplesBox = document.getElementById("samples");
+  const vocabBox = document.getElementById("vocab");
+  const statusBox = document.getElementById("status");
+  const state = { model: null, phase: 0, ranked: [], best: null, merged: new Set(), done: false, playing: false, timer: null, colours: new Map() };
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  }
+
+  function contentHash(bytes) {
+    return bytes.reduce((hash, byte) => (Math.imul(hash ^ byte, 16777619) >>> 0), 2166136261);
+  }
+
+  function assignColours() {
+    const hues = [355, 25, 150, 200, 265, 330];
+    const neighbours = new Map();
+    for (const sample of state.model.samples) {
+      sample.ids.forEach((id, index) => {
+        if (!neighbours.has(id)) neighbours.set(id, new Set());
+        for (const other of [sample.ids[index - 1], sample.ids[index + 1]]) {
+          if (other !== undefined && other !== id) neighbours.get(id).add(other);
+        }
+      });
+    }
+    const ids = Array.from(neighbours.keys()).sort((a, b) => contentHash(state.model.vocab.get(a)) - contentHash(state.model.vocab.get(b)) || a - b);
+    for (const id of ids) {
+      if (state.colours.has(id)) continue;
+      const preferred = contentHash(state.model.vocab.get(id)) % 6;
+      let chosen = preferred;
+      let lowest = Infinity;
+      for (let offset = 0; offset < 6; offset++) {
+        const candidate = (preferred + offset) % 6;
+        let conflicts = 0;
+        for (const other of neighbours.get(id)) {
+          if (!state.colours.has(other)) continue;
+          const difference = Math.abs(hues[candidate] - hues[state.colours.get(other)]);
+          if (Math.min(difference, 360 - difference) < 45) conflicts++;
+        }
+        if (conflicts < lowest) { chosen = candidate; lowest = conflicts; }
+        if (!conflicts) break;
+      }
+      state.colours.set(id, chosen);
+    }
+  }
+
+  function tokenLabel(id) {
+    const bytes = state.model.vocab.get(id);
+    if (bytes.length === 1) return bytes[0] === 32 ? "空格" : String(bytes[0]);
+    try {
+      const text = decoder.decode(Uint8Array.from(bytes));
+      if (!/[\u0000-\u001f\u007f]/.test(text)) return text.replace(/ /g, "␠");
+    } catch (error) {
+      // 中间合并结果可能不是完整的 UTF-8 字符。
+    }
+    return bytes.join(" · ");
+  }
+
+  function tokenHTML(id, marker, showId) {
+    const colour = state.colours.get(id);
+    const classes = "token" + (colour === undefined ? "" : " tok-c" + (colour + 1)) + (marker ? " " + marker : "");
+    const bytes = state.model.vocab.get(id).join(" ");
+    return '<span class="' + classes + '" data-token-id="' + id + '" title="Token ID ' + id + "；字节 " + bytes + '"><span class="token-label mono">' +
+      esc(tokenLabel(id)) + "</span>" + (showId ? '<span class="token-id mono">ID ' + id + "</span>" : "") + "</span>";
+  }
+
+  function renderPairs() {
+    if (!state.ranked.length) {
+      pairsBox.innerHTML = '<p class="empty">' + (state.done ? "没有需要继续合并的相邻对" : "点击下一步，统计当前语料中的相邻 Token 对") + "</p>";
+      return;
+    }
+    pairsBox.innerHTML = state.ranked.slice(0, 4).map(pair => {
+      const best = pair.key === state.best.key;
+      const applied = best && state.phase === 2;
+      return '<div class="pair' + (best ? " best" : "") + (applied ? " applied" : "") + '"><div class="pair-tokens">' +
+        tokenHTML(pair.left, "", false) + '<span class="muted">+</span>' + tokenHTML(pair.right, "", false) +
+        '</div><div class="pair-meta"><span class="pair-count mono">' + pair.count + " 次</span>" +
+        (best ? '<span class="badge">' + (applied ? "已合并" : "最高频") + "</span>" : "") + "</div></div>";
+    }).join("");
+  }
+
+  function renderSamples() {
+    const hits = state.phase === 1 && state.best ? state.model.hits(state.best).positions : new Set();
+    samplesBox.innerHTML = state.model.samples.length ? state.model.samples.map((sample, row) =>
+      '<div class="sample"><div class="sample-head"><span class="sample-text">' + esc(sample.text) +
+      '</span><span class="sample-count badge mono">' + sample.ids.length + " 个 × " + sample.frequency +
+      '</span></div><div class="tokens">' + sample.ids.map((id, index) => {
+        const position = row + ":" + index;
+        const marker = hits.has(position) ? "hit" : state.merged.has(position) ? "merged" : "";
+        return tokenHTML(id, marker, id >= BASE_SIZE);
+      }).join("") + "</div></div>"
+    ).join("") : '<p class="empty">请输入训练语料</p>';
+  }
+
+  function renderVocabulary() {
+    document.getElementById("base-summary").textContent = "查看本语料使用的基础 Token（" + state.model.baseIds.length + " 个）";
+    document.getElementById("base-tokens").innerHTML = state.model.baseIds.map(id => tokenHTML(id, "", true)).join("");
+    const added = Array.from(state.model.vocab.keys()).filter(id => id >= BASE_SIZE);
+    document.getElementById("added-count").textContent = added.length + " 个";
+    const latest = state.phase === 2 ? state.model.history[state.model.history.length - 1] : null;
+    vocabBox.innerHTML = added.length ? added.map(id => {
+      const label = tokenLabel(id);
+      const bytes = state.model.vocab.get(id).join(" ");
+      const sameContent = label === state.model.vocab.get(id).join(" · ");
+      return '<tr data-vocab-id="' + id + '"><td class="mono">' + id + "</td><td>" +
+        tokenHTML(id, latest && latest.id === id ? "merged" : "", false) +
+        (sameContent ? "" : '<div class="byte-list mono">' + esc(bytes) + "</div>") + "</td></tr>";
+    }).join("") : '<tr><td colspan="2" class="vocab-empty">合并后，新 Token 会加入这里</td></tr>';
+  }
+
+  function render() {
+    assignColours();
+    document.querySelectorAll(".stage").forEach(stage => {
+      const active = Number(stage.dataset.stage) === state.phase;
+      stage.classList.toggle("active", active);
+      if (active) stage.setAttribute("aria-current", "step");
+      else stage.removeAttribute("aria-current");
+    });
+    document.getElementById("vocab-size").innerHTML = state.model.vocab.size + " <small>/ " + (BASE_SIZE + MAX_MERGES) + "</small>";
+    document.getElementById("token-count").textContent = state.model.initialCount + " → " + state.model.tokenCount();
+    document.getElementById("merge-count").innerHTML = state.model.history.length + " <small>/ " + MAX_MERGES + "</small>";
+    const empty = state.model.initialCount === 0;
+    playButton.textContent = state.playing ? "暂停" : state.done && state.model.history.length ? "重新播放" : "播放";
+    playButton.disabled = empty || state.done && !state.model.history.length;
+    nextButton.disabled = empty || state.done;
+    document.getElementById("next-action").textContent = state.done ? "训练结束" : state.phase === 1 ? "下一步：合并并更新词表" : "下一步：统计相邻对";
+    let note = "不跨样本边界统计或合并";
+    if (state.phase === 1 && state.best) {
+      const replacements = state.model.hits(state.best).replacements;
+      if (replacements !== state.best.count) note = "频次包含重叠位置；合并从左到右，每个 Token 只参与一次。实际可替换 " + replacements + " 处。";
+    }
+    document.getElementById("pair-note").textContent = note;
+    renderPairs();
+    renderSamples();
+    renderVocabulary();
+  }
+
+  function clearTimer() {
+    if (state.timer !== null) { clearTimeout(state.timer); state.timer = null; }
+  }
+
+  function stopAnimation() {
+    if (typeof window.anime === "function") window.anime.remove(document.querySelectorAll(".token, .pair"));
+  }
+
+  function animate(selector, merged) {
+    if (typeof window.anime !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const targets = document.querySelectorAll(selector);
+    if (!targets.length) return;
+    window.anime({
+      targets,
+      opacity: merged ? [0.5, 1] : 1,
+      scale: merged ? [0.9, 1] : [1, 1.04, 1],
+      duration: 300,
+      easing: "easeOutQuad"
+    });
+  }
+
+  function reset() {
+    clearTimer();
+    stopAnimation();
+    state.model = new BPETrainer(corpusInput.value);
+    state.phase = 0;
+    state.ranked = [];
+    state.best = null;
+    state.merged = new Set();
+    state.playing = false;
+    state.colours = new Map();
+    state.done = !state.model.pairs().length;
+    render();
+    statusBox.textContent = !state.model.initialCount ? "请输入至少一条训练样本。" : state.done ?
+      "初始化完成。每条样本只有一个 Token，没有相邻对可合并。" :
+      "初始化完成：每条样本已转为 UTF-8 字节。下一步统计相邻 Token 对。";
+  }
+
+  function advance() {
+    clearTimer();
+    if (state.done) return;
+    stopAnimation();
+    state.merged = new Set();
+    if (state.phase === 1) {
+      const result = state.model.merge(state.best);
+      state.phase = 2;
+      state.merged = result.positions;
+      state.done = state.model.history.length >= MAX_MERGES || !state.model.pairs().length;
+      if (state.done) state.playing = false;
+      render();
+      const entry = result.entry;
+      statusBox.textContent = (entry.added ? "新增" : "沿用") + " Token ID " + entry.id + "，实际替换 " + entry.replacements +
+        " 处，语料减少 " + entry.replacements + " 个 Token。" + (state.done ? "已完成 " + state.model.history.length + " 次合并，训练结束。" : "");
+      animate(".token.merged", true);
+    } else {
+      state.ranked = state.model.pairs();
+      state.best = state.ranked[0];
+      if (!state.best) {
+        state.done = true;
+        state.playing = false;
+        render();
+        statusBox.textContent = "没有可合并的相邻 Token 对，训练结束。";
+        return;
+      }
+      state.phase = 1;
+      render();
+      statusBox.textContent = "第 " + (state.model.history.length + 1) + " 轮：最高频相邻对出现 " + state.best.count + " 次。下一步合并高亮位置。";
+      animate(".token.hit", false);
+    }
+    if (state.playing) state.timer = setTimeout(advance, 1000);
+  }
+
+  playButton.addEventListener("click", () => {
+    if (state.playing) {
+      state.playing = false;
+      clearTimer();
+      render();
+      return;
+    }
+    if (state.done) reset();
+    if (state.done) return;
+    state.playing = true;
+    advance();
+  });
+  nextButton.addEventListener("click", () => {
+    state.playing = false;
+    advance();
+  });
+  resetButton.addEventListener("click", reset);
+  corpusInput.addEventListener("input", reset);
+  reset();
+</script>
+</body>
+</html>

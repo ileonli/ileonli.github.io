@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Embedding on Leon Li</title>
+    <link>https://blog.onebyte.win/tags/embedding/</link>
+    <description>Recent content in Embedding on Leon Li</description>
+    <generator>Hugo</generator>
+    <language>zh</language>
+    <lastBuildDate>Wed, 16 Dec 2026 11:37:39 +0800</lastBuildDate>
+    <atom:link href="https://blog.onebyte.win/tags/embedding/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>大模型基础原理</title>
+      <link>https://blog.onebyte.win/post/llm/llm-fundamentals/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/post/llm/llm-fundamentals/</guid>
+      <description>&lt;h2 id=&#34;概览&#34;&gt;概览&lt;/h2&gt;
+&lt;h3 id=&#34;大模型是什么&#34;&gt;大模型是什么&lt;/h3&gt;
+&lt;p&gt;大语言模型（Large Language Model，简称 LLM）是一类基于深度神经网络，通过大规模语料训练而成的语言模型。可以完成各种复杂的任务，例如回答问题、撰写文章、编写代码、求解数学问题等。随着多模态技术的发展，部分模型还具备了理解和处理图像、音频、视频等多种形式数据的能力。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

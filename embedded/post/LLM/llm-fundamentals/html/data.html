@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>训练数据来源</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --cat-green: 150 70%;
+    --cat-cyan: 200 80%;
+    --cat-orange: 25 85%;
+    --cat-purple: 265 70%;
+    --cat-magenta: 330 70%;
+    --cat-red: 355 75%;
+    --category: var(--cat-cyan);
+    --cat-text-l: 38%;
+    --cat-bg-l: 95%;
+    --cat-solid-l: 56%;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #3f3f46;
+      --cat-text-l: 74%;
+      --cat-bg-l: 22%;
+      --cat-solid-l: 62%;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: left;
+    color: var(--text);
+    background: transparent;
+  }
+  h1, p, pre { margin: 0; }
+  .panel {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  h1 { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+  .source {
+    display: inline-flex;
+    min-width: 0;
+    padding: 3px;
+    font: inherit;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .source:hover { border-color: var(--muted); }
+  .source[aria-pressed="true"] { border-color: hsl(var(--category) var(--cat-solid-l)); }
+  .source:focus-visible { outline: 2px solid hsl(var(--category) var(--cat-solid-l)); outline-offset: 3px; }
+  .source-name {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    color: hsl(var(--category) var(--cat-text-l));
+    background: hsl(var(--category) var(--cat-bg-l));
+  }
+  .detail {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .excerpt {
+    line-height: 1.75;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .code {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 20px;
+    overflow-x: auto;
+  }
+  .code code { font: inherit; }
+  .reference { font-size: 12px; line-height: 18px; color: var(--muted); overflow-wrap: anywhere; }
+  .reference a { color: inherit; text-underline-offset: 3px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 600px) {
+    .panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <h1>训练数据来源</h1>
+
+  <div class="sources" role="group" aria-label="数据来源">
+    <button class="source" type="button" data-source="web" aria-pressed="true" aria-controls="detail">
+      <span class="source-name">网页</span>
+    </button>
+    <button class="source" type="button" data-source="code" aria-pressed="false" aria-controls="detail">
+      <span class="source-name">代码</span>
+    </button>
+    <button class="source" type="button" data-source="books" aria-pressed="false" aria-controls="detail">
+      <span class="source-name">书籍</span>
+    </button>
+    <button class="source" type="button" data-source="forums" aria-pressed="false" aria-controls="detail">
+      <span class="source-name">论坛</span>
+    </button>
+    <button class="source" type="button" data-source="papers" aria-pressed="false" aria-controls="detail">
+      <span class="source-name">论文</span>
+    </button>
+    <button class="source" type="button" data-source="encyclopedia" aria-pressed="false" aria-controls="detail">
+      <span class="source-name">百科</span>
+    </button>
+  </div>
+
+  <section id="detail" class="detail" aria-label="文本片段" aria-live="polite" aria-atomic="true">
+    <p id="excerpt" class="excerpt">HTTP/1.1 请求由请求行、请求头和可选的消息体组成。客户端使用请求方法说明希望执行的操作，服务器通过状态码表示处理结果。</p>
+    <pre id="code" class="code" hidden><code></code></pre>
+    <p id="reference" class="reference" hidden><a target="_blank" rel="noopener noreferrer"></a></p>
+  </section>
+</main>
+
+<script>
+  const sources = {
+    web: {
+      body: "HTTP/1.1 请求由请求行、请求头和可选的消息体组成。客户端使用请求方法说明希望执行的操作，服务器通过状态码表示处理结果。",
+    },
+    code: {
+      body: `# 计算一组数的总和
+def total(values):
+    result = 0
+    for value in values:
+        result += value
+    return result`,
+    },
+    books: {
+      body: "向量可以用一组有序的数表示。两个向量相加时，需要将对应位置的数分别相加。\n\n矩阵由多行、多列的数组成。矩阵乘法要求左侧矩阵的列数等于右侧矩阵的行数。",
+    },
+    forums: {
+      body: "提问：Python 中把列表 a 赋值给 b 后，修改 b 为什么会影响 a？\n回复：这条赋值让两个变量引用同一个列表。若只需要复制列表的第一层元素，可以使用 a.copy()。",
+    },
+    papers: {
+      body: "We investigate the optimal model size and number of tokens for training a transformer language model under a given compute budget.",
+      reference: {
+        title: "Training Compute-Optimal Large Language Models",
+        url: "https://arxiv.org/abs/2203.15556",
+      },
+    },
+    encyclopedia: {
+      body: "Unicode 为字符分配码点。UTF-8 是 Unicode 的一种编码方式，使用一个到四个字节表示一个码点。字符的码点与 UTF-8 编码后的字节值属于不同层面的表示。",
+    },
+  };
+
+  const buttons = Array.from(document.querySelectorAll(".source"));
+  const excerpt = document.getElementById("excerpt");
+  const code = document.getElementById("code");
+  const reference = document.getElementById("reference");
+  const link = reference.querySelector("a");
+
+  function sourceHash(value) {
+    let hash = 2166136261;
+    for (const char of value) {
+      hash = Math.imul(hash ^ char.codePointAt(0), 16777619) >>> 0;
+    }
+    return hash;
+  }
+
+  const palette = ["green", "cyan", "orange", "purple", "magenta", "red"];
+  buttons.slice()
+    .sort((a, b) => sourceHash(a.dataset.source) - sourceHash(b.dataset.source))
+    .forEach((button, index) => {
+      button.style.setProperty("--category", "var(--cat-" + palette[index] + ")");
+    });
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.source;
+      const source = sources[key];
+      buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+      excerpt.hidden = key === "code";
+      code.hidden = key !== "code";
+      excerpt.textContent = key === "code" ? "" : source.body;
+      code.querySelector("code").textContent = key === "code" ? source.body : "";
+      reference.hidden = !source.reference;
+      if (source.reference) {
+        link.textContent = source.reference.title;
+        link.href = source.reference.url;
+      } else {
+        link.textContent = "";
+        link.removeAttribute("href");
+      }
+    });
+  });
+</script>
+</body>
+</html>

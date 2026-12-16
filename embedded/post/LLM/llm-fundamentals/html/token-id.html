@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分词与词表映射</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: rgba(24, 24, 27, 0.10);
+    --accent: #2563eb;
+    --tok-1: 355 75%;
+    --tok-2: 25 85%;
+    --tok-3: 150 70%;
+    --tok-4: 200 80%;
+    --tok-5: 265 70%;
+    --tok-6: 330 70%;
+    --cat-text-l: 38%;
+    --cat-bg-l: 95%;
+    --radius: 8px;
+    --radius-card: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: rgba(250, 250, 250, 0.12);
+      --accent: #60a5fa;
+      --cat-text-l: 74%;
+      --cat-bg-l: 22%;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text);
+    background: transparent;
+  }
+  .panel {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  @media (max-width: 560px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  .label {
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  .text {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+  }
+  .arrow {
+    margin: 16px 0;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .cell, .chip {
+    --cat: var(--tok-6);
+    color: hsl(var(--cat) var(--cat-text-l));
+    background: hsl(var(--cat) var(--cat-bg-l));
+    transition: box-shadow 0.15s ease;
+  }
+  .cell {
+    padding: 14px 0;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .chip {
+    display: inline-block;
+    padding: 1px 6px;
+    font-weight: 500;
+    border-radius: var(--radius);
+  }
+  .tok-c1 { --cat: var(--tok-1); }
+  .tok-c2 { --cat: var(--tok-2); }
+  .tok-c3 { --cat: var(--tok-3); }
+  .tok-c4 { --cat: var(--tok-4); }
+  .tok-c5 { --cat: var(--tok-5); }
+  .tok-c6 { --cat: var(--tok-6); }
+  .cell.selected, .chip.selected { box-shadow: 0 0 0 2px var(--accent); }
+  .cell:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .vocab table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+  .vocab th {
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .vocab td {
+    padding: 5px 8px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .vocab tr:last-child td { border-bottom: none; }
+  .vocab-row.linked { cursor: pointer; }
+  .vocab-row.selected td {
+    color: var(--text);
+    background: var(--surface-muted);
+  }
+  .note {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <div class="layout">
+    <div>
+      <div class="label">原始文本</div>
+      <div class="text">我喜欢人工智能</div>
+
+      <div class="arrow" aria-hidden="true">↓</div>
+
+      <div>
+        <div class="label">分词（Token）</div>
+        <div class="row" id="tokenRow"></div>
+      </div>
+
+      <div class="arrow" aria-hidden="true">↓</div>
+
+      <div>
+        <div class="label">词表映射（Token ID）</div>
+        <div class="row" id="idRow"></div>
+      </div>
+    </div>
+
+    <div class="vocab">
+      <div class="label">词表（Vocabulary）</div>
+      <table>
+        <thead>
+          <tr><th scope="col">Token</th><th scope="col">Token ID</th></tr>
+        </thead>
+        <tbody id="vocabBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+  const pairs = [
+    { token: "我", id: "1024" },
+    { token: "喜欢", id: "2356" },
+    { token: "人工", id: "7891" },
+    { token: "智能", id: "4562" },
+  ];
+
+  const vocab = [
+    { token: "的", id: "12" },
+    { token: "了", id: "31" },
+    { token: "人", id: "320" },
+    { token: "我", id: "1024" },
+    { token: "工", id: "1501" },
+    { token: "喜欢", id: "2356" },
+    { token: "能", id: "2890" },
+    { token: "智能", id: "4562" },
+    { token: "智", id: "6103" },
+    { token: "人工", id: "7891" },
+  ];
+
+  const tokenRow = document.getElementById("tokenRow");
+  const idRow = document.getElementById("idRow");
+  const vocabBody = document.getElementById("vocabBody");
+
+  function tokenClass(text) {
+    let hash = 2166136261;
+    for (const char of text) {
+      hash ^= char.codePointAt(0);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return "tok-c" + (hash % 6 + 1);
+  }
+
+  function makeCell(text, index) {
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "cell " + tokenClass(pairs[index].token);
+    cell.textContent = text;
+    cell.dataset.index = index;
+    cell.addEventListener("click", () => select(index));
+    return cell;
+  }
+
+  function makeRow(entry) {
+    const index = pairs.findIndex((pair) => pair.token === entry.token);
+    const row = document.createElement("tr");
+    row.className = "vocab-row" + (index >= 0 ? " linked" : "");
+    row.dataset.index = index;
+
+    const tokenCell = document.createElement("td");
+    const chip = document.createElement("span");
+    chip.className = "chip " + tokenClass(entry.token);
+    chip.textContent = entry.token;
+    tokenCell.appendChild(chip);
+
+    const idCell = document.createElement("td");
+    idCell.textContent = entry.id;
+
+    row.append(tokenCell, idCell);
+    if (index >= 0) {
+      row.addEventListener("click", () => select(index));
+    }
+    return row;
+  }
+
+  pairs.forEach((pair, index) => {
+    tokenRow.appendChild(makeCell(pair.token, index));
+    idRow.appendChild(makeCell(pair.id, index));
+  });
+  vocab.forEach((entry) => vocabBody.appendChild(makeRow(entry)));
+
+  function select(index) {
+    document.querySelectorAll(".cell, .chip, .vocab-row").forEach((el) => {
+      el.classList.toggle("selected", Number(el.dataset.index) === index);
+    });
+  }
+</script>
+</body>
+</html>

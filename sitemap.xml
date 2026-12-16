@@ -5,29 +5,41 @@
     <loc>https://blog.onebyte.win/tags/agent/</loc>
     <lastmod>2026-12-07T12:09:53+08:00</lastmod>
   </url><url>
+    <loc>https://blog.onebyte.win/tags/attention/</loc>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
+  </url><url>
     <loc>https://blog.onebyte.win/categories/</loc>
-    <lastmod>2026-12-07T12:09:53+08:00</lastmod>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/tags/embedding/</loc>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/</loc>
-    <lastmod>2026-12-07T12:09:53+08:00</lastmod>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/categories/llm/</loc>
-    <lastmod>2026-12-07T12:09:53+08:00</lastmod>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/tags/llm/</loc>
-    <lastmod>2026-12-07T12:09:53+08:00</lastmod>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/post/</loc>
-    <lastmod>2026-12-07T12:09:53+08:00</lastmod>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/tags/rag/</loc>
     <lastmod>2026-12-07T12:09:53+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/tags/</loc>
-    <lastmod>2026-12-07T12:09:53+08:00</lastmod>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/tags/tokenization/</loc>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/tags/transformer/</loc>
-    <lastmod>2026-12-07T12:09:53+08:00</lastmod>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/post/llm/llm-fundamentals/</loc>
+    <lastmod>2026-12-16T11:37:39+08:00</lastmod>
   </url><url>
     <loc>https://blog.onebyte.win/post/llm/llm-learning-roadmap/</loc>
     <lastmod>2026-12-07T12:09:53+08:00</lastmod>
@@ -163,6 +175,8 @@
   </url><url>
     <loc>https://blog.onebyte.win/tags/%E5%B9%BF%E5%91%8A%E6%8A%95%E6%94%BE/</loc>
     <lastmod>2026-05-11T19:15:38+08:00</lastmod>
+  </url><url>
+    <loc>https://blog.onebyte.win/post/llm/agent/%E5%A4%A7%E7%BA%B2/</loc>
   </url><url>
     <loc>https://blog.onebyte.win/about/</loc>
     <lastmod>2026-05-01T00:23:17+08:00</lastmod>

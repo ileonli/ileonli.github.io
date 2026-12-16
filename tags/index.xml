@@ -6,13 +6,27 @@
     <description>Recent content in Tags on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Mon, 07 Dec 2026 12:09:53 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 11:37:39 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/tags/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Agent</title>
       <link>https://blog.onebyte.win/tags/agent/</link>
       <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/tags/agent/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Attention</title>
+      <link>https://blog.onebyte.win/tags/attention/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/attention/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Embedding</title>
+      <link>https://blog.onebyte.win/tags/embedding/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/embedding/</guid>
       <description></description>
     </item>
     <item>
@@ -27,6 +41,13 @@
       <link>https://blog.onebyte.win/tags/rag/</link>
       <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/tags/rag/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Tokenization</title>
+      <link>https://blog.onebyte.win/tags/tokenization/</link>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/tokenization/</guid>
       <description></description>
     </item>
     <item>
