@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>稀疏索引查找</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --accent: #2563eb;
+    --success: #16a34a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #3f3f46;
+      --accent: #60a5fa;
+      --success: #4ade80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  h1, p { margin: 0; }
+  button, input { font: inherit; }
+  .panel {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  h1 {
+    margin-bottom: 16px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .control-label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  input {
+    width: 96px;
+    min-width: 0;
+    padding: 6px 10px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  input:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .chip {
+    padding: 6px 12px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .chip:hover { background: var(--surface-muted); }
+  .chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .section-label {
+    margin: 20px 0 8px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  .table {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .index-cell {
+    padding: 6px 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+  }
+  .column.candidate .index-cell {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .granule {
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .column.candidate .granule { border-color: var(--accent); }
+  .column.muted .granule { opacity: 0.45; }
+  .gname {
+    margin-bottom: 6px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  .values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .value {
+    padding: 4px 0;
+    text-align: center;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-muted);
+    border: 1px solid transparent;
+    border-radius: 8px;
+  }
+  .value.match {
+    color: var(--success);
+    border-color: var(--success);
+    font-weight: 600;
+  }
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .stat-label {
+    margin-bottom: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  .stat-value {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-value.success { color: var(--success); }
+  @media (max-width: 600px) {
+    .panel { padding: 16px; }
+    .table { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .summary { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <h1>稀疏索引查找</h1>
+
+  <div class="controls">
+    <label class="control-label" for="target">查询 user_id =</label>
+    <input id="target" type="text" inputmode="numeric" value="13" autocomplete="off">
+    <button class="chip" type="button" data-value="13">13</button>
+    <button class="chip" type="button" data-value="12">12</button>
+    <button class="chip" type="button" data-value="35">35</button>
+    <button class="chip" type="button" data-value="9">9</button>
+  </div>
+
+  <p class="section-label">primary.idx</p>
+  <div class="table" id="table"></div>
+
+  <div class="summary">
+    <div>
+      <div class="stat-label">候选 Granule</div>
+      <div class="stat-value" id="candGranules">1 / 4</div>
+    </div>
+    <div>
+      <div class="stat-label">候选数据行</div>
+      <div class="stat-value" id="candRows">4 / 16</div>
+    </div>
+    <div>
+      <div class="stat-label">匹配结果</div>
+      <div class="stat-value success" id="matches">1 行</div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const starts = [1, 9, 18, 30];
+  const data = [
+    [1, 3, 5, 7],
+    [9, 11, 13, 15],
+    [18, 20, 22, 25],
+    [30, 35, 40, 45],
+  ];
+
+  const table = document.getElementById("table");
+  const targetInput = document.getElementById("target");
+  const candGranulesEl = document.getElementById("candGranules");
+  const candRowsEl = document.getElementById("candRows");
+  const matchesEl = document.getElementById("matches");
+
+  const columns = starts.map((start, index) => {
+    const column = document.createElement("div");
+    column.className = "column";
+
+    const indexCell = document.createElement("div");
+    indexCell.className = "index-cell";
+    indexCell.textContent = String(start);
+
+    const granule = document.createElement("div");
+    granule.className = "granule";
+
+    const gname = document.createElement("div");
+    gname.className = "gname";
+    gname.textContent = "G" + index;
+
+    const values = document.createElement("div");
+    values.className = "values";
+    const cells = data[index].map((value) => {
+      const cell = document.createElement("div");
+      cell.className = "value";
+      cell.textContent = String(value);
+      values.appendChild(cell);
+      return cell;
+    });
+
+    granule.append(gname, values);
+    column.append(indexCell, granule);
+    table.appendChild(column);
+    return { column, cells };
+  });
+
+  function update() {
+    const text = targetInput.value.trim();
+    const hasQuery = text !== "" && !Number.isNaN(Number(text));
+    const query = hasQuery ? Number(text) : NaN;
+
+    const candidates = starts.map((start, index) => {
+      if (!hasQuery) return false;
+      const upper = index === starts.length - 1 ? true : query <= starts[index + 1];
+      return (index === starts.length - 1 || upper) && query >= start;
+    });
+
+    let matched = 0;
+    columns.forEach((entry, index) => {
+      entry.column.classList.toggle("candidate", candidates[index]);
+      entry.column.classList.toggle("muted", !candidates[index]);
+      data[index].forEach((value, valueIndex) => {
+        const isMatch = hasQuery && value === query;
+        entry.cells[valueIndex].classList.toggle("match", isMatch);
+        if (isMatch) matched += 1;
+      });
+    });
+
+    const candidateCount = candidates.filter(Boolean).length;
+    candGranulesEl.textContent = candidateCount + " / " + starts.length;
+    candRowsEl.textContent = (candidateCount * 4) + " / 16";
+    matchesEl.textContent = matched + " 行";
+  }
+
+  targetInput.addEventListener("input", update);
+  document.querySelectorAll(".chip").forEach((button) => {
+    button.addEventListener("click", () => {
+      targetInput.value = button.dataset.value;
+      update();
+    });
+  });
+
+  update();
+</script>
+</body>
+</html>

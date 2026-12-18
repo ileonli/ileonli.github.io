@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>minmax 索引</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --accent: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #3f3f46;
+      --accent: #60a5fa;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  h1, p { margin: 0; }
+  .panel {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 12px;
+  }
+  .row-name {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .range {
+    display: block;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .track {
+    position: relative;
+    height: 20px;
+    min-width: 0;
+  }
+  .track-bg {
+    position: absolute;
+    top: 6px;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: var(--surface-muted);
+    border-radius: 999px;
+  }
+  .seg {
+    position: absolute;
+    top: 6px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--muted);
+  }
+  .seg.keep { background: var(--accent); }
+  .threshold {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 57.14%;
+    border-left: 1px dashed var(--text);
+  }
+  .status {
+    text-align: right;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  .status.keep { color: var(--text); font-weight: 500; }
+  @media (max-width: 560px) {
+    .panel { padding: 16px; }
+    .row { grid-template-columns: 88px minmax(0, 1fr) 36px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <div class="header">
+    <h1>minmax 索引</h1>
+    <span class="code">WHERE amount &gt; 80</span>
+  </div>
+
+  <div class="rows">
+    <div class="row">
+      <div>
+        <div class="row-name">Granule 0</div>
+        <span class="range">10 ~ 30</span>
+      </div>
+      <div class="track">
+        <div class="track-bg"></div>
+        <div class="seg" style="left: 7.14%; width: 14.29%"></div>
+        <div class="threshold"></div>
+      </div>
+      <div class="status">跳过</div>
+    </div>
+    <div class="row">
+      <div>
+        <div class="row-name">Granule 1</div>
+        <span class="range">40 ~ 60</span>
+      </div>
+      <div class="track">
+        <div class="track-bg"></div>
+        <div class="seg" style="left: 28.57%; width: 14.29%"></div>
+        <div class="threshold"></div>
+      </div>
+      <div class="status">跳过</div>
+    </div>
+    <div class="row">
+      <div>
+        <div class="row-name">Granule 2</div>
+        <span class="range">70 ~ 95</span>
+      </div>
+      <div class="track">
+        <div class="track-bg"></div>
+        <div class="seg keep" style="left: 50%; width: 17.86%"></div>
+        <div class="threshold"></div>
+      </div>
+      <div class="status keep">保留</div>
+    </div>
+    <div class="row">
+      <div>
+        <div class="row-name">Granule 3</div>
+        <span class="range">100 ~ 130</span>
+      </div>
+      <div class="track">
+        <div class="track-bg"></div>
+        <div class="seg keep" style="left: 71.43%; width: 21.43%"></div>
+        <div class="threshold"></div>
+      </div>
+      <div class="status keep">保留</div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

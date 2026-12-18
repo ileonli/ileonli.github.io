@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据写入流程</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #3f3f46;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  h1, p { margin: 0; }
+  .panel {
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  h1 {
+    margin-bottom: 20px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .step {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 68px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .step-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .step-desc {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .arrow {
+    flex: 0 0 auto;
+    align-self: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  @media (max-width: 640px) {
+    .panel { padding: 16px; }
+    .flow {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .arrow { text-align: center; }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <h1>一次 INSERT 的写入流程</h1>
+  <div class="flow">
+    <div class="step">
+      <span class="step-name">INSERT</span>
+      <span class="step-desc">接收批量数据</span>
+    </div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div class="step">
+      <span class="step-name">Partition</span>
+      <span class="step-desc">按 PARTITION BY 拆分数据</span>
+    </div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div class="step">
+      <span class="step-name">Sort</span>
+      <span class="step-desc">按 ORDER BY 排序</span>
+    </div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div class="step">
+      <span class="step-name">Index</span>
+      <span class="step-desc">建立稀疏索引与 Mark 并压缩数据</span>
+    </div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div class="step">
+      <span class="step-name">Part</span>
+      <span class="step-desc">生成新的数据片段</span>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多个 Part 的数据分布</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #3f3f46;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  h1, p { margin: 0; }
+  .panel {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  h1 {
+    margin-bottom: 16px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .parts {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .name { font-size: 13px; font-weight: 600; }
+  .tag { font-size: 12px; line-height: 18px; color: var(--muted); }
+  .values {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .value {
+    padding: 8px 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-muted);
+    border-radius: 8px;
+  }
+  @media (max-width: 560px) {
+    .panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <h1>按 user_id 排序后三批写入的结果</h1>
+  <div class="parts">
+    <section>
+      <div class="head"><span class="name">Part 1</span><span class="tag">内部有序</span></div>
+      <div class="values">
+        <div class="value">1</div>
+        <div class="value">5</div>
+        <div class="value">9</div>
+        <div class="value">13</div>
+        <div class="value">17</div>
+      </div>
+    </section>
+    <section>
+      <div class="head"><span class="name">Part 2</span><span class="tag">内部有序</span></div>
+      <div class="values">
+        <div class="value">2</div>
+        <div class="value">6</div>
+        <div class="value">10</div>
+        <div class="value">14</div>
+        <div class="value">18</div>
+      </div>
+    </section>
+    <section>
+      <div class="head"><span class="name">Part 3</span><span class="tag">内部有序</span></div>
+      <div class="values">
+        <div class="value">3</div>
+        <div class="value">7</div>
+        <div class="value">11</div>
+        <div class="value">15</div>
+        <div class="value">19</div>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

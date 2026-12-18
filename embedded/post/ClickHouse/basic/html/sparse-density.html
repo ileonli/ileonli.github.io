@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>密集索引与稀疏索引</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --accent: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #3f3f46;
+      --accent: #60a5fa;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  h1, p { margin: 0; }
+  .panel {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  h1 {
+    margin-bottom: 20px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .group + .group {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .group-name { font-size: 13px; font-weight: 600; }
+  .group-meta { font-size: 12px; line-height: 18px; color: var(--muted); }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .row + .row { margin-top: 6px; }
+  .row-label {
+    margin-bottom: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  .cell {
+    padding: 6px 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    border-radius: 8px;
+    background: var(--surface-muted);
+  }
+  .cell.index {
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    background: transparent;
+  }
+  .cell.span-4 { grid-column: span 4; }
+  @media (max-width: 560px) {
+    .panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <h1>密集索引与稀疏索引</h1>
+  <section class="group">
+    <div class="group-head">
+      <span class="group-name">密集索引</span>
+      <span class="group-meta">8 行数据，8 条索引记录</span>
+    </div>
+    <div class="row-label">索引</div>
+    <div class="row">
+      <div class="cell index">1</div>
+      <div class="cell index">3</div>
+      <div class="cell index">5</div>
+      <div class="cell index">7</div>
+      <div class="cell index">9</div>
+      <div class="cell index">11</div>
+      <div class="cell index">13</div>
+      <div class="cell index">15</div>
+    </div>
+    <div class="row-label" style="margin-top:8px">数据</div>
+    <div class="row">
+      <div class="cell">1</div>
+      <div class="cell">3</div>
+      <div class="cell">5</div>
+      <div class="cell">7</div>
+      <div class="cell">9</div>
+      <div class="cell">11</div>
+      <div class="cell">13</div>
+      <div class="cell">15</div>
+    </div>
+  </section>
+  <section class="group">
+    <div class="group-head">
+      <span class="group-name">稀疏索引</span>
+      <span class="group-meta">8 行数据，2 条索引记录</span>
+    </div>
+    <div class="row-label">索引</div>
+    <div class="row">
+      <div class="cell index span-4">1</div>
+      <div class="cell index span-4">9</div>
+    </div>
+    <div class="row-label" style="margin-top:8px">数据</div>
+    <div class="row">
+      <div class="cell">1</div>
+      <div class="cell">3</div>
+      <div class="cell">5</div>
+      <div class="cell">7</div>
+      <div class="cell">9</div>
+      <div class="cell">11</div>
+      <div class="cell">13</div>
+      <div class="cell">15</div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

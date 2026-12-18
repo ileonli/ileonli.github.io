@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跳数索引粒度</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --accent: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #3f3f46;
+      --accent: #60a5fa;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  h1, p { margin: 0; }
+  .panel {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  h1 {
+    margin-bottom: 16px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .code-block {
+    padding: 12px;
+    margin-bottom: 20px;
+    background: var(--surface-muted);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .block {
+    padding: 12px;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+  }
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-bottom: 10px;
+  }
+  .block-name { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .block-meta { font-size: 12px; line-height: 18px; color: var(--muted); }
+  .granules {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .granule {
+    min-width: 0;
+    padding: 10px 8px;
+    text-align: center;
+    background: var(--surface-muted);
+    border-radius: 8px;
+  }
+  .granule-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .granule-rows {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .total {
+    margin-top: 12px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 560px) {
+    .panel { padding: 16px; }
+  }
+  @media (max-width: 420px) {
+    .granules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <h1>跳数索引的粒度</h1>
+
+  <div class="code-block">INDEX idx_user user_id TYPE bloom_filter(0.01) GRANULARITY 4
+SETTINGS index_granularity = 8192</div>
+
+  <div class="block">
+    <div class="block-head">
+      <span class="block-name">一个跳数索引块</span>
+      <span class="block-meta">GRANULARITY 4</span>
+    </div>
+    <div class="granules">
+      <div class="granule">
+        <span class="granule-name">G1</span>
+        <span class="granule-rows">8192 行</span>
+      </div>
+      <div class="granule">
+        <span class="granule-name">G2</span>
+        <span class="granule-rows">8192 行</span>
+      </div>
+      <div class="granule">
+        <span class="granule-name">G3</span>
+        <span class="granule-rows">8192 行</span>
+      </div>
+      <div class="granule">
+        <span class="granule-name">G4</span>
+        <span class="granule-rows">8192 行</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="total">4 × 8192 = 32768 行</p>
+</main>
+</body>
+</html>

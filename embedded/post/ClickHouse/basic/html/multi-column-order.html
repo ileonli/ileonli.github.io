@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>查询条件与索引裁剪</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --accent: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #3f3f46;
+      --accent: #60a5fa;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  h1, p { margin: 0; }
+  button { font: inherit; }
+  .panel {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tab {
+    padding: 6px 12px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+  }
+  .tab:hover { background: var(--surface-muted); }
+  .tab[aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--surface-muted);
+    border-color: var(--accent);
+  }
+  .tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .app {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .app-name {
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .dates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .date-cell {
+    min-width: 0;
+    padding: 6px 2px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .date-label {
+    display: block;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  .date-value {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .date-cell.match {
+    border-color: var(--accent);
+    background: var(--surface-muted);
+  }
+  .date-cell.match .date-label { color: var(--accent); }
+  .desc {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  @media (max-width: 560px) {
+    .panel { padding: 16px; }
+    .apps { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <div class="header">
+    <h1>查询条件与索引裁剪</h1>
+    <span class="code">ORDER BY (app_id, date)</span>
+  </div>
+
+  <div class="tabs" role="group" aria-label="查询条件">
+    <button class="tab" type="button" data-filter="app" aria-pressed="false">app_id = 'B'</button>
+    <button class="tab" type="button" data-filter="both" aria-pressed="true">app_id = 'B' AND date = 2</button>
+    <button class="tab" type="button" data-filter="date" aria-pressed="false">date = 2</button>
+  </div>
+
+  <div class="apps" id="apps"></div>
+
+  <p class="desc" id="desc"></p>
+</main>
+
+<script>
+  const apps = ["A", "B", "C"];
+  const dates = [1, 2, 3];
+  const descriptions = {
+    app: "第一列查询：利用第一列的有序性快速缩小搜索范围。",
+    both: "复合条件查询：先利用 app_id 的有序性缩小范围，再利用其内部日期的有序性进一步裁剪。",
+    date: "非首列查询：匹配数据分散在不同 app_id 的范围内，无法简单地对整个日期列执行二分查找。",
+  };
+
+  const appsEl = document.getElementById("apps");
+  const descEl = document.getElementById("desc");
+
+  const cells = [];
+  apps.forEach((app) => {
+    const column = document.createElement("div");
+    column.className = "app";
+
+    const name = document.createElement("div");
+    name.className = "app-name";
+    name.textContent = "App " + app;
+
+    const dateGrid = document.createElement("div");
+    dateGrid.className = "dates";
+
+    dates.forEach((date) => {
+      const cell = document.createElement("div");
+      cell.className = "date-cell";
+
+      const label = document.createElement("span");
+      label.className = "date-label";
+      label.textContent = "date";
+
+      const value = document.createElement("span");
+      value.className = "date-value";
+      value.textContent = String(date);
+
+      cell.append(label, value);
+      dateGrid.appendChild(cell);
+      cells.push({ app, date, cell });
+    });
+
+    column.append(name, dateGrid);
+    appsEl.appendChild(column);
+  });
+
+  function apply(filter) {
+    cells.forEach(({ app, date, cell }) => {
+      const matched =
+        (filter === "app" && app === "B") ||
+        (filter === "both" && app === "B" && date === 2) ||
+        (filter === "date" && date === 2);
+      cell.classList.toggle("match", matched);
+    });
+    descEl.textContent = descriptions[filter];
+  }
+
+  document.querySelectorAll(".tab").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((item) => {
+        item.setAttribute("aria-pressed", String(item === button));
+      });
+      apply(button.dataset.filter);
+    });
+  });
+
+  apply("both");
+</script>
+</body>
+</html>

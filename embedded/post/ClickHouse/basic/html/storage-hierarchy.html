@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MergeTree 存储层级</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --accent: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #3f3f46;
+      --accent: #60a5fa;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  h1, p { margin: 0; }
+  .panel {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  h1 {
+    margin-bottom: 16px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .box {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .name { font-size: 13px; font-weight: 600; }
+  .tag { font-size: 12px; line-height: 18px; color: var(--muted); }
+  .partitions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .granules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .granule {
+    padding: 6px 0;
+    text-align: center;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+    background: var(--surface-muted);
+    border-radius: 8px;
+  }
+  @media (max-width: 640px) {
+    .panel { padding: 16px; }
+    .partitions { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <h1>MergeTree 存储层级</h1>
+  <div class="box">
+    <div class="box-head"><span class="name">Table</span></div>
+    <div class="partitions">
+      <div class="box">
+        <div class="box-head"><span class="name">Partition 202611</span></div>
+        <div class="parts">
+          <div class="box">
+            <div class="box-head"><span class="name">Part 1</span><span class="tag">内部有序</span></div>
+            <div class="granules">
+              <div class="granule">G1</div>
+              <div class="granule">G2</div>
+              <div class="granule">G3</div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-head"><span class="name">Part 2</span><span class="tag">内部有序</span></div>
+            <div class="granules">
+              <div class="granule">G1</div>
+              <div class="granule">G2</div>
+              <div class="granule">G3</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-head"><span class="name">Partition 202612</span></div>
+        <div class="parts">
+          <div class="box">
+            <div class="box-head"><span class="name">Part 3</span><span class="tag">内部有序</span></div>
+            <div class="granules">
+              <div class="granule">G1</div>
+              <div class="granule">G2</div>
+              <div class="granule">G3</div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-head"><span class="name">Part 4</span><span class="tag">内部有序</span></div>
+            <div class="granules">
+              <div class="granule">G1</div>
+              <div class="granule">G2</div>
+              <div class="granule">G3</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
