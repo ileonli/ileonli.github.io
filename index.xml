@@ -6,7 +6,7 @@
     <description>Recent content on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Fri, 18 Dec 2026 15:20:30 +0800</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 15:22:00 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>大模型基础原理</title>
@@ -38,21 +38,6 @@
       <guid>https://blog.onebyte.win/post/go/interface/</guid>
       <description>&lt;p&gt;接口（interface）是 Go 语言的核心，是实现系统模块解耦与扩展性的核心机制。&lt;/p&gt;
 &lt;p&gt;Go 语言接口采用隐式实现机制以实现接口定义与具体类型的完全解耦。与 Java 等需要显式声明继承关系的语言不同，Go 开发者无需显式声明类型继承关系，只需实现接口定义的全部方法签名即可满足类型契约。&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>Flink 基础概念解析</title>
-      <link>https://blog.onebyte.win/post/flink/1-flink-basic/</link>
-      <pubDate>Tue, 30 Jun 2026 18:25:00 +0800</pubDate>
-      <guid>https://blog.onebyte.win/post/flink/1-flink-basic/</guid>
-      <description>&lt;h2 id=&#34;什么是-flink&#34;&gt;什么是 Flink&lt;/h2&gt;
-&lt;p&gt;Apache Flink 是一个分布式流处理引擎，主要用于处理高吞吐和低延迟的数据流计算。它把数据看作是源源不断流淌的水流，能够在数据产生的瞬间就进行实时处理。&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>ClickHouse 架构设计</title>
-      <link>https://blog.onebyte.win/post/clickhouse/architecture/</link>
-      <pubDate>Tue, 30 Jun 2026 17:00:00 +0800</pubDate>
-      <guid>https://blog.onebyte.win/post/clickhouse/architecture/</guid>
-      <description>本文梳理 ClickHouse 的核心架构设计，解析其在分布式环境下的节点拓扑与查询执行机制。</description>
     </item>
     <item>
       <title>ClickHouse 存储结构与索引原理</title>
