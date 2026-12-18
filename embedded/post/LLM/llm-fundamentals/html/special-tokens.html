@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>特殊 Token 示例</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: rgba(24, 24, 27, 0.10);
+    --accent: #2563eb;
+    --tok-1: 355 75%;
+    --tok-2: 25 85%;
+    --tok-3: 150 70%;
+    --tok-4: 200 80%;
+    --tok-5: 265 70%;
+    --tok-6: 330 70%;
+    --cat-text-l: 38%;
+    --cat-bg-l: 95%;
+    --radius: 8px;
+    --radius-card: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: rgba(250, 250, 250, 0.12);
+      --accent: #60a5fa;
+      --cat-text-l: 74%;
+      --cat-bg-l: 22%;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+  }
+
+  h1, p { margin: 0; }
+  button { font: inherit; }
+  [hidden] { display: none !important; }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  h1 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 8px 10px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    cursor: pointer;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab[aria-selected="true"] {
+    color: var(--text);
+    background: var(--surface-muted);
+    border-color: var(--border);
+  }
+
+  .tab:focus-visible,
+  .seg:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .tabpanel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-self: flex-start;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 3px;
+    background: var(--surface-muted);
+    border-radius: 10px;
+  }
+
+  .seg {
+    padding: 5px 10px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: pointer;
+  }
+
+  .seg:hover { color: var(--text); }
+
+  .seg.active {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .label {
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .field .label,
+  .id-block .label { margin-bottom: 0; }
+
+  .input-text {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+  }
+
+  .token-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .token-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .token {
+    --cat: var(--tok-1);
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    color: hsl(var(--cat) var(--cat-text-l));
+    background: hsl(var(--cat) var(--cat-bg-l));
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+
+  .token.special {
+    color: var(--muted);
+    background: var(--surface-muted);
+    border-color: var(--border);
+  }
+
+  .token-id {
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tok-c1 { --cat: var(--tok-1); }
+  .tok-c2 { --cat: var(--tok-2); }
+  .tok-c3 { --cat: var(--tok-3); }
+  .tok-c4 { --cat: var(--tok-4); }
+  .tok-c5 { --cat: var(--tok-5); }
+  .tok-c6 { --cat: var(--tok-6); }
+
+  .pad-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .pad-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .pad-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .pad-cell .token {
+    max-width: 100%;
+    justify-content: center;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .mask-value {
+    display: none;
+    padding: 0 5px;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-muted);
+    border-radius: 6px;
+  }
+
+  .mask-value.zero { color: var(--muted); opacity: 0.65; }
+
+  .pad-list.show-mask .mask-value { display: inline-block; }
+
+  .pad-list.show-mask .token.pad {
+    color: var(--muted);
+    background: transparent;
+    border-style: dashed;
+    opacity: 0.55;
+  }
+
+  .legend {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .chat-view {
+    display: grid;
+    gap: 10px;
+  }
+
+  .chat-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px 12px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .role-pill {
+    padding: 2px 8px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+
+  .chat-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .id-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .id-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .formula {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .formula strong {
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .formula .op {
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .count {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 560px) {
+    .panel { padding: 16px; }
+    .tab { padding: 8px 10px; }
+    .chat-line { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <h1>特殊 Token</h1>
+
+  <div class="tabs" role="tablist" aria-label="特殊 Token 示例">
+    <button class="tab" id="tab-boundary" role="tab" aria-selected="true" aria-controls="panel-boundary">序列边界</button>
+    <button class="tab" id="tab-pad" role="tab" aria-selected="false" aria-controls="panel-pad" tabindex="-1">填充掩码</button>
+    <button class="tab" id="tab-chat" role="tab" aria-selected="false" aria-controls="panel-chat" tabindex="-1">对话模板</button>
+    <button class="tab" id="tab-vocab" role="tab" aria-selected="false" aria-controls="panel-vocab" tabindex="-1">词表编码</button>
+  </div>
+
+  <section class="tabpanel" id="panel-boundary" role="tabpanel" aria-labelledby="tab-boundary">
+    <div class="segmented" id="boundaryControl" role="group" aria-label="分词方式">
+      <button class="seg active" type="button" data-mode="plain" aria-pressed="true">普通分词</button>
+      <button class="seg" type="button" data-mode="special" aria-pressed="false">添加特殊 Token</button>
+    </div>
+    <div class="field">
+      <div class="label">原始文本</div>
+      <div class="input-text">我喜欢人工智能</div>
+    </div>
+    <div class="field">
+      <div class="label">Token 与 Token ID</div>
+      <div class="token-grid" id="boundaryRow"></div>
+    </div>
+  </section>
+
+  <section class="tabpanel" id="panel-pad" role="tabpanel" aria-labelledby="tab-pad" hidden>
+    <div class="segmented" id="padControl" role="group" aria-label="掩码状态">
+      <button class="seg active" type="button" data-mode="plain" aria-pressed="true">仅补齐 PAD</button>
+      <button class="seg" type="button" data-mode="mask" aria-pressed="false">应用 Attention Mask</button>
+    </div>
+    <div class="field">
+      <div class="label">需要对齐的三条序列</div>
+      <div class="pad-list" id="padList"></div>
+    </div>
+    <div class="legend" id="padLegend" hidden>数字为 Attention Mask：1 表示参与计算，0 表示忽略填充位置</div>
+  </section>
+
+  <section class="tabpanel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+    <div class="segmented" id="chatControl" role="group" aria-label="显示方式">
+      <button class="seg active" type="button" data-mode="messages" aria-pressed="true">消息结构</button>
+      <button class="seg" type="button" data-mode="template" aria-pressed="false">Chat Template</button>
+    </div>
+    <div class="chat-view" id="chatView"></div>
+    <div class="id-block" id="chatIdBlock" hidden>
+      <div class="label">特殊 Token ID</div>
+      <div class="id-strip" id="chatIds"></div>
+    </div>
+  </section>
+
+  <section class="tabpanel" id="panel-vocab" role="tabpanel" aria-labelledby="tab-vocab" hidden>
+    <div class="formula">
+      <span>普通 Token <strong>32,000</strong></span>
+      <span class="op">+</span>
+      <span>特殊 Token <strong>7</strong></span>
+      <span class="op">=</span>
+      <span>词表大小 <strong>32,007</strong></span>
+    </div>
+    <div class="segmented" id="vocabControl" role="group" aria-label="编码方式">
+      <button class="seg active" type="button" data-mode="plain" aria-pressed="true">作为普通文本</button>
+      <button class="seg" type="button" data-mode="special" aria-pressed="false">作为特殊 Token</button>
+    </div>
+    <div class="field">
+      <div class="label">&lt;|eos|&gt; 的编码结果</div>
+      <div class="token-grid" id="eosRow"></div>
+      <div class="count" id="eosCount"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  function colorClass(text) {
+    let hash = 2166136261;
+    for (const char of text) {
+      hash ^= char.codePointAt(0);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return "tok-c" + (hash % 6 + 1);
+  }
+
+  function makeToken(item) {
+    const cell = document.createElement("div");
+    cell.className = "token-cell";
+
+    const chip = document.createElement("span");
+    chip.className = "token " + (item.special ? "special" : colorClass(item.text));
+    if (item.pad) chip.classList.add("pad");
+    chip.textContent = item.text;
+    cell.append(chip);
+
+    if (item.id != null) {
+      const id = document.createElement("span");
+      id.className = "token-id";
+      id.textContent = item.id;
+      cell.append(id);
+    }
+    return cell;
+  }
+
+  function bindSegmented(controlId, onChange) {
+    const control = document.getElementById(controlId);
+    const buttons = Array.from(control.querySelectorAll(".seg"));
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((item) => {
+          const active = item === button;
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-pressed", String(active));
+        });
+        onChange(button.dataset.mode);
+      });
+    });
+  }
+
+  // Tabs
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
+
+  function selectTab(index, focus) {
+    tabs.forEach((tab, i) => {
+      const active = i === index;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panels[i].hidden = !active;
+    });
+    if (focus) tabs[index].focus();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectTab(index));
+    tab.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        const offset = event.key === "ArrowRight" ? 1 : -1;
+        selectTab((index + offset + tabs.length) % tabs.length, true);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        selectTab(0, true);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        selectTab(tabs.length - 1, true);
+      }
+    });
+  });
+
+  // 序列边界
+  const boundaryRow = document.getElementById("boundaryRow");
+  const normalTokens = [
+    { text: "我", id: 1024 },
+    { text: "喜欢", id: 2356 },
+    { text: "人工", id: 7891 },
+    { text: "智能", id: 4562 },
+  ];
+
+  function renderBoundary(mode) {
+    boundaryRow.replaceChildren();
+    const list = mode === "special"
+      ? [
+          { text: "BOS", id: 32000, special: true },
+          ...normalTokens,
+          { text: "EOS", id: 32001, special: true },
+        ]
+      : normalTokens;
+    list.forEach((item) => boundaryRow.append(makeToken(item)));
+  }
+
+  bindSegmented("boundaryControl", renderBoundary);
+
+  // 填充与掩码
+  const padRows = [
+    ["我", "喜欢", "苹果"],
+    ["今天天气", "很好", "PAD"],
+    ["你好", "PAD", "PAD"],
+  ];
+  const padList = document.getElementById("padList");
+  const padLegend = document.getElementById("padLegend");
+
+  function renderPad(mode) {
+    const masked = mode === "mask";
+    padList.classList.toggle("show-mask", masked);
+    padLegend.hidden = !masked;
+    padList.replaceChildren();
+
+    padRows.forEach((tokens) => {
+      const row = document.createElement("div");
+      row.className = "pad-row";
+      tokens.forEach((text) => {
+        const isPad = text === "PAD";
+        const cell = document.createElement("div");
+        cell.className = "pad-cell";
+        cell.append(makeToken({ text, special: isPad, pad: isPad }));
+
+        const mask = document.createElement("span");
+        mask.className = "mask-value" + (isPad ? " zero" : "");
+        mask.textContent = isPad ? "0" : "1";
+        cell.append(mask);
+        row.append(cell);
+      });
+      padList.append(row);
+    });
+  }
+
+  bindSegmented("padControl", renderPad);
+
+  // 对话模板
+  const messages = [
+    { role: "system", roleToken: "<|system|>", id: 32003, content: "你是一个 AI 助手。" },
+    { role: "user", roleToken: "<|user|>", id: 32004, content: "什么是 BPE？" },
+    { role: "assistant", roleToken: "<|assistant|>", id: 32005, content: "BPE 是一种基于频次合并的分词算法。" },
+  ];
+  const chatView = document.getElementById("chatView");
+  const chatIdBlock = document.getElementById("chatIdBlock");
+  const chatIds = document.getElementById("chatIds");
+
+  function renderChat(mode) {
+    const template = mode === "template";
+    chatView.replaceChildren();
+    chatIdBlock.hidden = !template;
+
+    messages.forEach((message) => {
+      const row = document.createElement("div");
+      row.className = "chat-line";
+
+      if (template) {
+        const role = document.createElement("span");
+        role.className = "token special";
+        role.textContent = message.roleToken;
+        row.append(role);
+      } else {
+        const role = document.createElement("span");
+        role.className = "role-pill";
+        role.textContent = message.role;
+        row.append(role);
+      }
+
+      const text = document.createElement("span");
+      text.className = "chat-text";
+      text.textContent = message.content;
+      row.append(text);
+
+      if (template) {
+        const eot = document.createElement("span");
+        eot.className = "token special";
+        eot.textContent = "<|eot|>";
+        row.append(eot);
+      }
+      chatView.append(row);
+    });
+  }
+
+  const specialIds = [
+    { text: "<|system|>", id: 32003 },
+    { text: "<|user|>", id: 32004 },
+    { text: "<|assistant|>", id: 32005 },
+    { text: "<|eot|>", id: 32006 },
+  ];
+  specialIds.forEach((item) => {
+    const span = document.createElement("span");
+    span.textContent = item.text + " " + item.id;
+    chatIds.append(span);
+  });
+
+  bindSegmented("chatControl", renderChat);
+
+  // 词表编码
+  const eosRow = document.getElementById("eosRow");
+  const eosCount = document.getElementById("eosCount");
+
+  function renderEos(mode) {
+    eosRow.replaceChildren();
+    if (mode === "special") {
+      eosRow.append(makeToken({ text: "<|eos|>", id: 32001, special: true }));
+      eosCount.textContent = "1 个 Token";
+    } else {
+      ["<", "|", "eos", "|", ">"].forEach((text) => {
+        eosRow.append(makeToken({ text }));
+      });
+      eosCount.textContent = "5 个 Token";
+    }
+  }
+
+  bindSegmented("vocabControl", renderEos);
+
+  renderBoundary("plain");
+  renderPad("plain");
+  renderChat("messages");
+  renderEos("plain");
+  selectTab(0);
+</script>
+</body>
+</html>
