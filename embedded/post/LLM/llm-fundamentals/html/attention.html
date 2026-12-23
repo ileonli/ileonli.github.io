@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注意力权重与上下文向量</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: rgba(24, 24, 27, 0.10);
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.08);
+    --accent-line: rgba(37, 99, 235, 0.85);
+    --cat-text-l: 38%;
+    --cat-bg-l: 95%;
+    --radius: 8px;
+    --radius-card: 12px;
+    --radius-full: 999px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: rgba(250, 250, 250, 0.12);
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --accent-line: rgba(96, 165, 250, 0.9);
+      --cat-text-l: 74%;
+      --cat-bg-l: 22%;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+  body, h1, p { margin: 0; }
+  body {
+    padding: 0;
+    background: transparent;
+    color: var(--text);
+    font: 400 14px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .panel {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  .heading { display: grid; gap: 4px; }
+  h1 { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .sub { font-size: 12px; line-height: 18px; color: var(--muted); }
+
+  svg { display: block; width: 100%; height: auto; }
+  .token-bg { stroke-width: 1; }
+  .token-text { font-size: 13px; font-weight: 500; }
+  .line { stroke: var(--accent-line); stroke-linecap: round; fill: none; }
+  .score-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+  .score-text {
+    fill: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .result-bg { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+  .result-text { fill: var(--text); font-size: 12px; font-weight: 500; }
+
+  @media (max-width: 640px) {
+    .panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <header class="heading">
+    <h1>注意力权重</h1>
+    <p class="sub">苹果按相关性从每个 Token 处收集信息</p>
+  </header>
+
+  <svg viewBox="0 0 340 184" role="img" aria-label="我 喜欢 苹果 三个 Token 按 0.1、0.3、0.6 的权重汇入苹果的新向量表示">
+    <g style="--cat: 25 80%">
+      <rect class="token-bg" x="10" y="8" width="96" height="34" rx="8"
+        fill="hsl(var(--cat) var(--cat-bg-l))" stroke="hsl(var(--cat) var(--cat-bg-l))"/>
+      <text class="token-text" x="58" y="30" text-anchor="middle"
+        fill="hsl(var(--cat) var(--cat-text-l))">我</text>
+    </g>
+    <g style="--cat: 150 75%">
+      <rect class="token-bg" x="122" y="8" width="96" height="34" rx="8"
+        fill="hsl(var(--cat) var(--cat-bg-l))" stroke="hsl(var(--cat) var(--cat-bg-l))"/>
+      <text class="token-text" x="170" y="30" text-anchor="middle"
+        fill="hsl(var(--cat) var(--cat-text-l))">喜欢</text>
+    </g>
+    <g style="--cat: 200 80%">
+      <rect class="token-bg" x="234" y="8" width="96" height="34" rx="8"
+        fill="hsl(var(--cat) var(--cat-bg-l))" stroke="hsl(var(--cat) var(--cat-bg-l))"/>
+      <text class="token-text" x="282" y="30" text-anchor="middle"
+        fill="hsl(var(--cat) var(--cat-text-l))">苹果</text>
+    </g>
+
+    <path class="line" d="M58 42 L164 124" stroke-width="1.5" stroke-opacity="0.4"/>
+    <path class="line" d="M170 42 L170 124" stroke-width="3.5" stroke-opacity="0.6"/>
+    <path class="line" d="M282 42 L176 124" stroke-width="6" stroke-opacity="0.9"/>
+
+    <rect class="score-bg" x="61" y="62" width="40" height="20" rx="10"/>
+    <text class="score-text" x="81" y="76" text-anchor="middle">0.1</text>
+    <rect class="score-bg" x="150" y="62" width="40" height="20" rx="10"/>
+    <text class="score-text" x="170" y="76" text-anchor="middle">0.3</text>
+    <rect class="score-bg" x="239" y="62" width="40" height="20" rx="10"/>
+    <text class="score-text" x="259" y="76" text-anchor="middle">0.6</text>
+
+    <rect class="result-bg" x="91" y="124" width="158" height="38" rx="8"/>
+    <text class="result-text" x="170" y="148" text-anchor="middle">苹果的新向量表示</text>
+  </svg>
+</main>
+</body>
+</html>

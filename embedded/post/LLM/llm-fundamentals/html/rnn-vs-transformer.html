@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>序列处理方式对比</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f5;
+    --text: #18181b;
+    --muted: #71717a;
+    --border: rgba(24, 24, 27, 0.10);
+    --accent: #2563eb;
+    --radius-card: 12px;
+    --radius-full: 999px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #171717;
+      --surface-muted: #262626;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: rgba(250, 250, 250, 0.12);
+      --accent: #60a5fa;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+  body, h1, h2, p { margin: 0; }
+  body {
+    padding: 0;
+    background: transparent;
+    color: var(--text);
+    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .panel {
+    display: grid;
+    gap: 14px;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  .heading { display: grid; gap: 4px; }
+  h1 { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .sub { font-size: 12px; line-height: 18px; color: var(--muted); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .card {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  h2 { font-size: 13px; line-height: 20px; font-weight: 600; }
+  .tag {
+    padding: 1px 8px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+  }
+  .caption { font-size: 12px; line-height: 18px; color: var(--muted); }
+  .foot { font-size: 12px; line-height: 18px; color: var(--muted); }
+
+  svg { display: block; width: 100%; height: auto; }
+  .node {
+    fill: var(--surface-muted);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  .node-attn {
+    fill: color-mix(in srgb, var(--accent) 10%, var(--surface-muted));
+    stroke: var(--accent);
+    stroke-width: 1;
+  }
+  .label { fill: var(--text); font-size: 12px; text-anchor: middle; }
+  .hint { fill: var(--muted); font-size: 10px; text-anchor: middle; }
+  .edge { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+  .attn {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.2;
+    stroke-opacity: 0.35;
+  }
+  .attn.main { stroke-opacity: 0.7; }
+
+  @media (max-width: 600px) {
+    .panel { padding: 16px; gap: 12px; }
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .card { padding: 10px 12px; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<main class="panel">
+  <header class="heading">
+    <h1>序列处理方式对比</h1>
+    <p class="sub">我 / 喜欢 / 人工 / 智能 · 4 个 Token</p>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="rnn-title">
+      <div class="card-head">
+        <h2 id="rnn-title">RNN / LSTM</h2>
+        <span class="tag">串行处理</span>
+      </div>
+      <svg viewBox="0 0 300 162" role="img" aria-label="RNN 串行展开：每个隐藏状态依赖前一个隐藏状态和当前输入 Token">
+        <g>
+          <rect class="node" x="8" y="48" width="56" height="34" rx="8"/>
+          <rect class="node" x="81" y="48" width="56" height="34" rx="8"/>
+          <rect class="node" x="154" y="48" width="56" height="34" rx="8"/>
+          <rect class="node" x="227" y="48" width="56" height="34" rx="8"/>
+          <text class="hint" x="36" y="38">第 1 步</text>
+          <text class="hint" x="109" y="38">第 2 步</text>
+          <text class="hint" x="182" y="38">第 3 步</text>
+          <text class="hint" x="255" y="38">第 4 步</text>
+          <text class="label" x="36" y="70">h₁</text>
+          <text class="label" x="109" y="70">h₂</text>
+          <text class="label" x="182" y="70">h₃</text>
+          <text class="label" x="255" y="70">h₄</text>
+        </g>
+        <g class="edge">
+          <path d="M64 65 H77 m-4 -3 l4 3 -4 3"/>
+          <path d="M137 65 H150 m-4 -3 l4 3 -4 3"/>
+          <path d="M210 65 H223 m-4 -3 l4 3 -4 3"/>
+        </g>
+        <g>
+          <rect class="node" x="4" y="122" width="64" height="30" rx="8"/>
+          <rect class="node" x="77" y="122" width="64" height="30" rx="8"/>
+          <rect class="node" x="150" y="122" width="64" height="30" rx="8"/>
+          <rect class="node" x="223" y="122" width="64" height="30" rx="8"/>
+          <text class="label" x="36" y="141">我</text>
+          <text class="label" x="109" y="141">喜欢</text>
+          <text class="label" x="182" y="141">人工</text>
+          <text class="label" x="255" y="141">智能</text>
+        </g>
+        <g class="edge">
+          <path d="M36 122 V86 m-3 4 l3 -4 3 4"/>
+          <path d="M109 122 V86 m-3 4 l3 -4 3 4"/>
+          <path d="M182 122 V86 m-3 4 l3 -4 3 4"/>
+          <path d="M255 122 V86 m-3 4 l3 -4 3 4"/>
+        </g>
+      </svg>
+      <p class="caption">后一个隐藏状态必须等待前一个隐藏状态计算完成。</p>
+    </section>
+
+    <section class="card" aria-labelledby="transformer-title">
+      <div class="card-head">
+        <h2 id="transformer-title">Transformer</h2>
+        <span class="tag">层内并行</span>
+      </div>
+      <svg viewBox="0 0 300 162" role="img" aria-label="Transformer 并行处理：每个位置通过因果注意力直接获取前文信息">
+        <g>
+          <path class="attn main" d="M36 122 V86"/>
+          <path class="attn" d="M36 122 L105 86"/>
+          <path class="attn main" d="M109 122 V86"/>
+          <path class="attn" d="M36 122 L178 86"/>
+          <path class="attn" d="M109 122 L178 86"/>
+          <path class="attn main" d="M182 122 V86"/>
+          <path class="attn" d="M36 122 L251 86"/>
+          <path class="attn" d="M109 122 L251 86"/>
+          <path class="attn" d="M182 122 L251 86"/>
+          <path class="attn main" d="M255 122 V86"/>
+        </g>
+        <g>
+          <rect class="node-attn" x="8" y="52" width="56" height="34" rx="8"/>
+          <rect class="node-attn" x="81" y="52" width="56" height="34" rx="8"/>
+          <rect class="node-attn" x="154" y="52" width="56" height="34" rx="8"/>
+          <rect class="node-attn" x="227" y="52" width="56" height="34" rx="8"/>
+          <text class="label" x="36" y="74">h₁</text>
+          <text class="label" x="109" y="74">h₂</text>
+          <text class="label" x="182" y="74">h₃</text>
+          <text class="label" x="255" y="74">h₄</text>
+        </g>
+        <g>
+          <rect class="node" x="4" y="122" width="64" height="30" rx="8"/>
+          <rect class="node" x="77" y="122" width="64" height="30" rx="8"/>
+          <rect class="node" x="150" y="122" width="64" height="30" rx="8"/>
+          <rect class="node" x="223" y="122" width="64" height="30" rx="8"/>
+          <text class="label" x="36" y="141">我</text>
+          <text class="label" x="109" y="141">喜欢</text>
+          <text class="label" x="182" y="141">人工</text>
+          <text class="label" x="255" y="141">智能</text>
+        </g>
+      </svg>
+      <p class="caption">每个位置直接获取前文信息，同一层内可以同时计算。</p>
+    </section>
+  </div>
+
+  <p class="foot">Transformer 并行的是对已有 Token 的处理；生成下一个 Token 时，两者仍然都需要逐个输出。</p>
+</main>
+</body>
+</html>
