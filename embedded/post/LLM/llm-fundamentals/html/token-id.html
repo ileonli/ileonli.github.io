@@ -8,38 +8,21 @@
 </head>
 <body>
 <main class=ui-card>
-  <div class=ui-metrics data-columns=2>
-    <div class=ui-stack>
-      <dl class=ui-kv>
-        <dt>原始文本</dt>
-        <dd>我喜欢人工智能</dd>
-      </dl>
-
-      <div class="ui-note ui-center" aria-hidden="true">↓</div>
-
-      <div class=ui-stack data-tight>
-        <div class=ui-caption>分词（Token）</div>
-        <div class=ui-inline data-even id="tokenRow"></div>
-      </div>
-
-      <div class="ui-note ui-center" aria-hidden="true">↓</div>
-
-      <div class=ui-stack data-tight>
-        <div class=ui-caption>词表映射（Token ID）</div>
-        <div class=ui-inline data-even id="idRow"></div>
-      </div>
-    </div>
-
-    <div class=ui-stack data-tight>
-      <div class=ui-caption>词表（Vocabulary）</div>
-      <table class=ui-table>
-        <thead>
-          <tr><th scope="col">Token</th><th scope="col">Token ID</th></tr>
-        </thead>
-        <tbody id="vocabBody"></tbody>
-      </table>
-    </div>
+  <header class=ui-inline data-between>
+    <h1>分词与编号</h1>
+    <span class=ui-caption>4 个 Token</span>
+  </header>
+  <div class="ui-stack ui-center">
+    <p>我喜欢人工智能</p>
+    <div class=ui-inline data-even id=sequence aria-label=分词结果与对应的编号></div>
   </div>
+  <section class="ui-detail ui-stack">
+    <header class=ui-inline data-between>
+      <h2>词表</h2>
+      <span class=ui-caption>每个 Token 下方是它的 ID</span>
+    </header>
+    <div class=ui-sequence data-grid id=vocab></div>
+  </section>
 </main>
 
 <script type=module>
@@ -65,62 +48,39 @@
     { token: "人工", id: "7891" },
   ];
 
-  const tokenRow = document.getElementById("tokenRow");
-  const idRow = document.getElementById("idRow");
-  const vocabBody = document.getElementById("vocabBody");
+  const sequence = document.getElementById("sequence");
+  const table = document.getElementById("vocab");
 
-  function makeCell(text, index) {
-    const cell = document.createElement("button");
-    cell.type = "button";
-    cell.className = "ui-badge";
-    cell.dataset.token = "";
-    cell.dataset.tone = tokenTone(pairs[index].token);
-    cell.setAttribute("aria-pressed", "false");
-    cell.textContent = text;
-    cell.dataset.index = index;
-    cell.addEventListener("click", () => select(index));
-    return cell;
-  }
-
-  function makeRow(entry) {
-    const index = pairs.findIndex((pair) => pair.token === entry.token);
-    const row = document.createElement("tr");
-    row.toggleAttribute("data-selectable", index >= 0);
-    row.dataset.index = index;
-
-    const tokenCell = document.createElement("td");
-    const chip = document.createElement("span");
+  function addPair(parent, { token, id }) {
+    const pair = document.createElement("div");
+    pair.className = "ui-pair";
+    const selectable = pairs.some(entry => entry.id === id);
+    const chip = document.createElement(selectable ? "button" : "span");
     chip.className = "ui-badge";
-    chip.dataset.tone = tokenTone(entry.token);
-    chip.textContent = entry.token;
-    tokenCell.appendChild(chip);
-
-    const idCell = document.createElement("td");
-    idCell.textContent = entry.id;
-
-    row.append(tokenCell, idCell);
-    if (index >= 0) {
-      row.addEventListener("click", () => select(index));
+    chip.dataset.token = "";
+    chip.textContent = token;
+    if (selectable) {
+      chip.dataset.tone = tokenTone(token);
+      chip.dataset.id = id;
+      chip.setAttribute("aria-label", token + " · Token ID " + id);
+      chip.onclick = () => select(id);
     }
-    return row;
+    const label = document.createElement("span");
+    label.className = "ui-caption";
+    label.textContent = id;
+    pair.append(chip, label);
+    parent.append(pair);
   }
 
-  pairs.forEach((pair, index) => {
-    tokenRow.appendChild(makeCell(pair.token, index));
-    idRow.appendChild(makeCell(pair.id, index));
-  });
-  vocab.forEach((entry) => vocabBody.appendChild(makeRow(entry)));
-
-  function select(index) {
-    document.querySelectorAll("[data-even] button").forEach(cell => {
-      cell.setAttribute("aria-pressed", String(Number(cell.dataset.index) === index));
-    });
-    for (const row of vocabBody.rows) {
-      const selected = Number(row.dataset.index) === index;
-      row.toggleAttribute("data-selected", selected);
-      row.querySelector(".ui-badge").setAttribute("aria-current", String(selected));
+  function select(id) {
+    for (const chip of document.querySelectorAll("button[data-id]")) {
+      chip.setAttribute("aria-pressed", chip.dataset.id === id);
     }
   }
+
+  pairs.forEach(entry => addPair(sequence, entry));
+  vocab.forEach(entry => addPair(table, entry));
+  select(pairs[1].id);
 </script>
 </body>
 </html>

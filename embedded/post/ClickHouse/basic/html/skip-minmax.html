@@ -12,6 +12,7 @@
     <h1>minmax 索引</h1>
     <code>WHERE amount &gt; <output for=threshold id=value>80</output></code>
   </header>
+  <ul class=ui-timeline data-axis aria-label=各个数据块的最小值与最大值></ul>
   <div class=ui-slider data-axis>
     <label for=threshold>筛选阈值</label>
     <output for=threshold id=summary></output>
@@ -19,7 +20,6 @@
     <input type=range id=threshold min=0 max=140 value=80>
     <span class=ui-caption>140</span>
   </div>
-  <ul class=ui-timeline data-axis aria-label=各个数据块的最小值与最大值></ul>
   <template>
     <li>
       <span class=ui-stack data-tight><span></span><span class=ui-caption></span></span>

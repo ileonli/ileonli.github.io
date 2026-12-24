@@ -21,5 +21,5 @@ export function setDonut(donut, percentage) {
 
 // 权重范围为 0 到 1。颜色仅用于展示，读数仍取原始权重。
 export function setHeat(cell, weight) {
-  cell.style.setProperty("--heat", 8 + weight * 48 + "%");
+  cell.style.setProperty("--heat", 8 + weight * 40 + "%");
 }

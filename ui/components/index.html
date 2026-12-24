@@ -5,51 +5,9 @@
 <meta name=viewport content="width=device-width, initial-scale=1">
 <title>全部组件 · 博客图解</title>
 <link rel=stylesheet href=/ui/embed.css>
-<style>
-  html { background: var(--surface); scroll-padding-top: 72px; }
-  main { max-width: 1000px; margin: auto; padding: 24px 24px 40px; }
-  a { color: inherit; text-decoration: none; }
-  a.ui-button:hover { border-color: var(--muted); }
-  nav {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    display: flex;
-    gap: 24px;
-    margin-top: 12px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-  }
-  nav a { padding: 12px 0; color: var(--muted); font-size: 13px; }
-  nav a:hover, nav a:focus-visible { color: var(--primary); }
-  nav small { margin-left: 6px; font-size: 12px; }
-  section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-  h2, .wide { grid-column: 1 / -1; }
-  article { display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-  h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-  h3 code { color: var(--muted); font-size: 12px; }
-  .stack { display: grid; gap: 8px; }
-  .ui-card { align-content: center; }
-  #LabLayout .ui-lab { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
-  #batch label { flex: 1; padding-inline: 4px; }
-  #LabLayout .stack { align-self: stretch; grid-template-rows: auto 1fr; align-items: center; gap: var(--cell); }
-  .ui-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); }
-  .ui-checklist span { margin-left: auto; color: var(--muted); }
-  .ui-tabs { width: min(100%, 160px); }
-  .usage { display: grid; grid-template-columns: 30% minmax(0, 1fr); align-items: center; gap: var(--section); }
-  @media (max-width: 680px) {
-    main { padding: 16px; }
-    nav { justify-content: space-between; gap: 4px; }
-    nav small { display: none; }
-    section { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 400px) {
-    nav span { display: none; }
-  }
-</style>
 </head>
 <body>
-<main>
+<main class=ui-gallery>
   <header class=ui-inline data-between>
     <div class=ui-inline>
       <h1>全部组件</h1>
@@ -70,13 +28,13 @@
     <a href=#flow><span>复杂</span>交互<small>3</small></a>
   </nav>
 
-  <section id=layout>
+  <section class=ui-examples id=layout>
     <h2>基础布局</h2>
     <article id=FigureCard>
       <h3>图解容器 <code>FigureCard</code></h3>
       <div class=ui-card>
         <header class=ui-inline data-between>
-          <strong>逐步生成文本</strong>
+          <strong>逐个读取 Token</strong>
           <output class=ui-caption id=length></output>
         </header>
         <div class=ui-inline id=sentence aria-live=polite>
@@ -86,7 +44,7 @@
           <span class=ui-badge data-token>智能</span>
         </div>
         <div class=ui-inline>
-          <button class=ui-button data-primary id=generate>生成下一个</button>
+          <button class=ui-button data-primary id=generate>下一个</button>
           <button class=ui-button id=restart>重置</button>
         </div>
       </div>
@@ -95,14 +53,14 @@
       <h3>参数与结果联动 <code>LabLayout</code></h3>
       <div class=ui-lab>
         <header><strong>批量处理 32 个请求</strong></header>
-        <fieldset class=ui-choice id=batch>
+        <fieldset class=ui-choice data-even id=batch>
           <legend>每批请求数</legend>
           <label><input type=radio name=batch value=2>2</label>
           <label><input type=radio name=batch value=4 checked>4</label>
           <label><input type=radio name=batch value=8>8</label>
           <label><input type=radio name=batch value=16>16</label>
         </fieldset>
-        <div class=stack>
+        <div class=ui-stack data-tight>
           <div class=ui-inline data-between>
             <label for=portion class=ui-caption>单批占比</label>
             <output for=batch id=share></output>
@@ -129,7 +87,7 @@
     </article>
   </section>
 
-  <section id=content>
+  <section class=ui-examples id=content>
     <h2>内容展示</h2>
     <article id=Badge>
       <h3>标签与可选 Token <code>Badge</code></h3>
@@ -154,18 +112,16 @@
     <article class=wide id=CodeBlock>
       <h3>代码与向量 <code>CodeBlock</code></h3>
       <div class=ui-card>
-        <div class=ui-tabs id=codeTabs role=tablist aria-label=点积示例>
-          <button role=tab id=formula aria-controls=equation aria-selected=true>公式</button>
-          <button role=tab id=python aria-controls=snippet>Python</button>
-        </div>
-        <pre class=ui-code id=equation role=tabpanel aria-labelledby=formula tabindex=0><code>[1, 2, 3] · [4, 5, 6] = 1 × 4 + 2 × 5 + 3 × 6 = 32</code></pre>
-        <pre class=ui-code id=snippet role=tabpanel aria-labelledby=python tabindex=0 hidden><code>q, k = [1, 2, 3], [4, 5, 6]
+        <strong>点积公式</strong>
+        <pre class=ui-code data-wrap><code>[1, 2, 3] · [4, 5, 6] = 1 × 4 + 2 × 5 + 3 × 6 = 32</code></pre>
+        <strong>Python</strong>
+        <pre class=ui-code><code>q, k = [1, 2, 3], [4, 5, 6]
 sum(x * y for x, y in zip(q, k))  # 32</code></pre>
       </div>
     </article>
   </section>
 
-  <section id=controls>
+  <section class=ui-examples id=controls>
     <h2>交互控件</h2>
     <article id=Button>
       <h3>操作按钮 <code>Button</code></h3>
@@ -206,16 +162,16 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
       <div class=ui-card>
         <fieldset class=ui-checklist id=context>
           <legend>加入上下文</legend>
-          <label><input type=checkbox value=64 checked>系统提示<span>64 Token</span></label>
-          <label><input type=checkbox value=256>历史对话<span>256 Token</span></label>
-          <label><input type=checkbox value=32 checked>当前问题<span>32 Token</span></label>
+          <label><input type=checkbox value=64 checked>系统提示<span class=ui-caption>64 Token</span></label>
+          <label><input type=checkbox value=256>历史对话<span class=ui-caption>256 Token</span></label>
+          <label><input type=checkbox value=32 checked>当前问题<span class=ui-caption>32 Token</span></label>
         </fieldset>
         <output id=total></output>
       </div>
     </article>
   </section>
 
-  <section id=charts>
+  <section class=ui-examples id=charts>
     <h2>数据可视化</h2>
     <article id=MetricStrip>
       <h3>多指标摘要 <code>MetricStrip</code></h3>
@@ -230,11 +186,11 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
     <article id=Meter>
       <h3>占用率与进度 <code>Meter</code></h3>
       <div class=ui-card>
-        <div class=stack>
+        <div class=ui-stack data-tight>
           <label class=ui-inline data-between for=cache>缓存占用<span>6 / 8 GiB</span></label>
           <meter class=ui-meter id=cache value=6 max=8 data-tone=green></meter>
         </div>
-        <div class=stack>
+        <div class=ui-stack data-tight>
           <label class=ui-inline data-between for=task>任务进度<span>40%</span></label>
           <progress class=ui-meter id=task max=100 value=40></progress>
         </div>
@@ -257,19 +213,19 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
       <div class=ui-card>
         <strong>每轮处理的请求数</strong>
         <ul class=ui-columns data-tone=cyan>
-          <li style=--value:25%><output>1</output>第1轮</li>
-          <li style=--value:50%><output>2</output>第2轮</li>
-          <li style=--value:100%><output>4</output>第3轮</li>
-          <li style=--value:75%><output>3</output>第4轮</li>
-          <li style=--value:50%><output>2</output>第5轮</li>
-          <li style=--value:25%><output>1</output>第6轮</li>
+          <li><output>1</output>第1轮</li>
+          <li><output>2</output>第2轮</li>
+          <li><output>4</output>第3轮</li>
+          <li><output>3</output>第4轮</li>
+          <li><output>2</output>第5轮</li>
+          <li><output>1</output>第6轮</li>
         </ul>
       </div>
     </article>
     <article id=Donut>
       <h3>环形占比图 <code>Donut</code></h3>
       <div class=ui-card>
-        <div class=usage>
+        <div class=ui-inline>
           <div class=ui-donut data-tone=purple id=ring>
             <svg viewBox="0 0 40 40" aria-hidden=true>
               <circle cx=20 cy=20 r=18 />
@@ -277,7 +233,7 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
             </svg>
             <output for=vram id=percent></output>
           </div>
-          <div class=ui-slider>
+          <div class="ui-slider ui-grow">
             <label for=vram>显存占用</label>
             <output for=vram id=used></output>
             <input type=range id=vram min=0 max=24 value=18>
@@ -291,7 +247,7 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
         <div class=ui-inline data-between>
           <strong>注意力权重</strong><span class=ui-caption>0% – 100% · 横线表示屏蔽</span>
         </div>
-        <table class=ui-heatmap data-tone=cyan aria-label=注意力权重 id=weights>
+        <table class=ui-heatmap data-tone=green aria-label=注意力权重 id=weights>
           <thead><tr><th></th><th>我</th><th>喜欢</th><th>猫</th></tr></thead>
           <tbody>
             <tr><th scope=row>我</th><td><button>100%</button></td><td data-blocked>—</td><td data-blocked>—</td></tr>
@@ -304,7 +260,7 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
     </article>
   </section>
 
-  <section id=flow>
+  <section class=ui-examples id=flow>
     <h2>复杂交互</h2>
     <article id=Stepper>
       <h3>分步演示 <code>Stepper</code></h3>
@@ -323,9 +279,9 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
       <h3>请求时间轴 <code>Timeline</code></h3>
       <div class=ui-card>
         <ul class=ui-timeline id=lanes aria-label=请求执行区间>
-          <li>请求 A<div><span data-tone=cyan style=--start:0%;--duration:50%></span></div><span class=ui-caption>1 – 3</span></li>
-          <li>请求 B<div><span data-tone=orange style=--start:16.667%;--duration:50%></span></div><span class=ui-caption>2 – 4</span></li>
-          <li>请求 C<div><span data-tone=purple style=--start:33.333%;--duration:66.667%></span></div><span class=ui-caption>3 – 6</span></li>
+          <li>请求 A<div><span data-tone=cyan></span></div><span class=ui-caption></span></li>
+          <li>请求 B<div><span data-tone=orange></span></div><span class=ui-caption></span></li>
+          <li>请求 C<div><span data-tone=purple></span></div><span class=ui-caption></span></li>
         </ul>
         <div class=ui-slider>
           <label for=round>当前轮次</label>
@@ -352,8 +308,8 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
 </main>
 
 <script type=module>
+  import { setColumn, setCursor, setDonut, setHeat, setRange } from "/ui/charts.js";
   import { tokenTone } from "/ui/tokens.js";
-  import { bindTabs } from "/ui/tabs.js";
   const byId = id => document.getElementById(id);
   byId("theme").onchange = event => {
     const theme = event.target.value;
@@ -368,7 +324,7 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
 
   const sentence = [...byId("sentence").children];
   function generate(count) {
-    sentence.forEach((word, i) => { word.hidden = i >= count; });
+    sentence.forEach((word, i) => { markCurrent(word, i === count - 1); });
     byId("length").value = count + " / " + sentence.length + " Token";
     byId("generate").disabled = count === sentence.length;
     byId("generate").onclick = () => generate(count + 1);
@@ -398,11 +354,6 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
       byId("chosen").value = "已选择第 " + (i + 1) + " 个 Token · " + word.textContent;
     };
   });
-  bindTabs(byId("codeTabs"), tab => {
-    for (const panel of byId("CodeBlock").querySelectorAll("[role=tabpanel]")) {
-      panel.hidden = panel.id !== tab.getAttribute("aria-controls");
-    }
-  });
 
   let queued = 1;
   function setQueue(count) {
@@ -429,7 +380,7 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
 
   readInput("vram", used => {
     const percent = used / 24 * 100;
-    byId("ring").style.setProperty("--value", percent);
+    setDonut(byId("ring"), percent);
     byId("percent").value = Math.round(percent) + "%";
     byId("used").value = used + " / 24 GiB";
   });
@@ -437,7 +388,7 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
   const cells = matrix.querySelectorAll("button");
   for (const button of cells) {
     const cell = button.parentElement;
-    cell.style.setProperty("--heat", (8 + parseFloat(button.textContent) * .48) + "%");
+    setHeat(cell, parseFloat(button.textContent) / 100);
     button.onclick = () => {
       for (const other of cells) other.setAttribute("aria-pressed", other === button);
       const from = cell.parentElement.cells[0].textContent;
@@ -461,8 +412,17 @@ sum(x * y for x, y in zip(q, k))  # 32</code></pre>
     byId("next").onclick = () => showStep(index + 1);
   }
   showStep(0);
+  for (const column of document.querySelectorAll(".ui-columns li")) {
+    setColumn(column, Number(column.querySelector("output").value), 4);
+  }
+  const intervals = [[1, 3], [2, 4], [3, 6]];
+  intervals.forEach(([start, end], i) => {
+    const lane = byId("lanes").children[i];
+    lane.querySelector(".ui-caption").textContent = start + " – " + end;
+    setRange(lane.querySelector("div > span"), start - 1, end, 6);
+  });
   readInput("round", round => {
-    byId("lanes").style.setProperty("--cursor", (round - .5) / 6 * 100 + "%");
+    setCursor(byId("lanes"), round - .5, 6);
     byId("marker").value = "第 " + round + " 轮";
   });
 

@@ -8,36 +8,35 @@
 </head>
 <body>
 <main class=ui-card>
-  <h1>稀疏索引大小</h1>
-
-  <div class=ui-stack data-tight>
-    <label class=ui-caption for="rows">数据总行数</label>
-    <input class=ui-input id="rows" type="text" inputmode="numeric" value="1000000000" autocomplete="off">
+  <header class=ui-inline data-between>
+    <h1>稀疏主键索引大小</h1>
+    <span class=ui-caption>估算值</span>
+  </header>
+  <output class=ui-result id=sparseSize for=rows>0.93 MiB</output>
+  <div class=ui-metrics data-columns=3>
+    <dl class=ui-kv><dt>索引记录数</dt><dd id=marks>122,071</dd></dl>
+    <dl class=ui-kv><dt>逐行索引大小</dt><dd id=denseSize>7.45 GiB</dd></dl>
+    <dl class=ui-kv><dt>理论压缩比</dt><dd id=ratio>8,192:1</dd></dl>
   </div>
-
-  <fieldset class=ui-choice>
-    <legend>index_granularity</legend>
-    <label><input type=radio name=gran value=1024>1024</label>
-    <label><input type=radio name=gran value=4096>4096</label>
-    <label><input type=radio name=gran value=8192 checked>8192</label>
-    <label><input type=radio name=gran value=16384>16384</label>
-  </fieldset>
-
-  <fieldset class=ui-choice>
-    <legend>每条主键记录大小</legend>
-    <label><input type=radio name=keyBytes value=8 checked>8 B</label>
-    <label><input type=radio name=keyBytes value=16>16 B</label>
-    <label><input type=radio name=keyBytes value=32>32 B</label>
-  </fieldset>
-
-  <section class=ui-detail>
-    <div class=ui-metrics data-columns=2>
-      <dl class=ui-kv><dt>索引记录数</dt><dd id=marks>122,071</dd></dl>
-      <dl class=ui-kv><dt>稀疏主键索引大小</dt><dd id=sparseSize data-highlight>0.93 MiB</dd></dl>
-      <dl class=ui-kv><dt>逐行建立相同键值记录</dt><dd id=denseSize>7.45 GiB</dd></dl>
-      <dl class=ui-kv><dt>理论索引记录压缩比例</dt><dd id=ratio>8,192:1</dd></dl>
+  <footer class="ui-detail ui-stack">
+    <div class=ui-inline data-between>
+      <label class=ui-caption for=rows>数据总行数</label>
+      <input class=ui-input id=rows type=text inputmode=numeric value=1000000000 autocomplete=off>
     </div>
-  </section>
+    <fieldset class=ui-choice data-even>
+      <legend>每个 Granule 的行数</legend>
+      <label><input type=radio name=gran value=1024>1024</label>
+      <label><input type=radio name=gran value=4096>4096</label>
+      <label><input type=radio name=gran value=8192 checked>8192</label>
+      <label><input type=radio name=gran value=16384>16384</label>
+    </fieldset>
+    <fieldset class=ui-choice data-even>
+      <legend>每条主键记录大小</legend>
+      <label><input type=radio name=keyBytes value=8 checked>8 B</label>
+      <label><input type=radio name=keyBytes value=16>16 B</label>
+      <label><input type=radio name=keyBytes value=32>32 B</label>
+    </fieldset>
+  </footer>
 </main>
 
 <script>

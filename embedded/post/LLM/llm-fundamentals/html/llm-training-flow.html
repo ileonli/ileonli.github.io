@@ -9,91 +9,50 @@
 <body>
 <main class=ui-card>
   <h1>大模型构建流程</h1>
-  <ol class=ui-workflow id=flow role=tablist aria-label=大模型构建流程></ol>
-  <section class=ui-detail id=detail role=tabpanel tabindex=0>
-    <header class=ui-inline data-between>
-      <div class=ui-inline>
-        <h2></h2>
-        <span class=ui-caption></span>
+  <ol class=ui-workflow data-vertical>
+    <li>
+      <div class=ui-stack data-tight><strong>数据准备</strong><span class=ui-caption>Data preparation</span></div>
+      <div class=ui-stack data-tight>
+        <p>网页、书籍、代码等原始文本 → 训练语料</p>
+        <p class=ui-note>清洗、去重、过滤低质量内容，再按比例混合不同来源的文本。</p>
       </div>
-      <span class=ui-badge></span>
-    </header>
-    <p></p>
-    <div class=ui-metrics>
-      <dl class=ui-kv><dt>输入</dt><dd data-input></dd></dl>
-      <dl class=ui-kv><dt>输出</dt><dd data-output></dd></dl>
-    </div>
-    <ul class=ui-note></ul>
-  </section>
+    </li>
+    <li>
+      <div class=ui-stack data-tight><strong>分词</strong><span class=ui-caption>Tokenization</span></div>
+      <div class=ui-stack data-tight>
+        <p>训练语料 → 词表和 Token ID 序列</p>
+        <p class=ui-note>训练分词器，给每个 Token 分配编号。推理时沿用同一套映射。</p>
+      </div>
+    </li>
+    <li>
+      <div class=ui-stack data-tight><strong>结构设计</strong><span class=ui-caption>Model architecture</span></div>
+      <div class=ui-stack data-tight>
+        <p>任务需求与计算预算 → 初始模型</p>
+        <p class=ui-note>确定 Transformer 的层数、隐藏层维度和注意力头数，初始化参数。</p>
+      </div>
+    </li>
+    <li>
+      <div class=ui-stack data-tight><strong>预训练</strong><span class=ui-caption>Pretraining</span></div>
+      <div class=ui-stack data-tight>
+        <p>初始模型与 Token ID 序列 → 基座模型</p>
+        <p class=ui-note>让模型反复预测下一个 Token，根据预测误差调整参数。</p>
+      </div>
+    </li>
+    <li>
+      <div class=ui-stack data-tight><strong>后训练</strong><span class=ui-caption>Post-training</span></div>
+      <div class=ui-stack data-tight>
+        <p>基座模型与反馈数据 → 后训练模型</p>
+        <p class=ui-note>用示例回答做监督微调，再用偏好或奖励信号改善回答质量。</p>
+      </div>
+    </li>
+    <li>
+      <div class=ui-stack data-tight><strong>部署与推理</strong><span class=ui-caption>Deployment &amp; inference</span></div>
+      <div class=ui-stack data-tight>
+        <p>模型与用户请求 → 回答文本</p>
+        <p class=ui-note>把输入编码为 Token ID，逐步生成新的 Token，再解码成文字。</p>
+      </div>
+    </li>
+  </ol>
 </main>
-
-<script type=module>
-  import { bindWorkflow } from "/ui/workflow.js";
-
-  const stages = [
-    {
-      name: "数据准备", en: "Data preparation", phase: "数据准备", out: "训练语料",
-      desc: "收集网页、书籍、代码、论文等文本，经过清洗、去重、质量筛选与数据配比，构建用于训练的语料库。",
-      input: "多来源的原始文本",
-      output: "清洗后的训练语料",
-      points: [
-        "质量过滤与去重可以减少低质量内容和重复样本。",
-        "不同数据来源的比例会影响模型的知识分布与能力。"
-      ]
-    },
-    {
-      name: "分词", en: "Tokenization", phase: "数据准备", out: "Token ID",
-      desc: "将文本切分成 Token，再根据词表映射为整数编号（Token ID），供模型训练使用。",
-      input: "训练语料",
-      output: "分词器、词表与 Token ID 序列",
-      points: [
-        "通常在模型预训练前构建分词器，后续训练和推理沿用兼容的词表。",
-        "BPE、Unigram 等是常见分词算法；词表大小取决于模型与语言覆盖需求。"
-      ]
-    },
-    {
-      name: "结构设计", en: "Model architecture", phase: "模型训练", out: "初始模型",
-      desc: "根据目标能力与计算资源，设计模型的网络结构与规模，并初始化模型参数，为预训练做好准备。",
-      input: "目标能力、词表大小与计算资源",
-      output: "网络结构与初始化的模型参数",
-      points: [
-        "常见大语言模型采用 Transformer 结构，通过注意力机制利用上下文信息。",
-        "网络结构与参数规模会影响模型能力、训练成本和推理开销。"
-      ]
-    },
-    {
-      name: "预训练", en: "Pretraining", phase: "模型训练", out: "基座模型",
-      desc: "在大规模语料上训练模型，通过预测下一个 Token，逐步学习语言规律和语料中的知识。",
-      input: "初始化的模型、Token ID 序列",
-      output: "基座模型（Base Model）",
-      points: [
-        "典型自回归模型以预测下一个 Token 为主要训练目标。",
-        "预训练通常是数据规模最大、计算开销最高的训练阶段。"
-      ]
-    },
-    {
-      name: "后训练", en: "Post-training", phase: "模型训练", out: "后训练模型",
-      desc: "在预训练模型的基础上继续训练，进一步提升模型理解用户意图、遵循指令和回答问题的能力。",
-      input: "基座模型、后训练数据与反馈信号",
-      output: "进一步适配用户任务的模型",
-      points: [
-        "监督微调（SFT）利用指令与参考回答，训练模型按要求完成任务。",
-        "偏好优化或强化学习可利用反馈信号进一步改善回答，具体方法与顺序取决于训练目标。"
-      ]
-    },
-    {
-      name: "部署与推理", en: "Deployment and inference", phase: "部署与推理", out: "回答文本",
-      desc: "将训练好的模型部署到推理服务中。服务接收用户输入，将其编码为 Token ID，调用模型生成后续 Token，再解码为回答文本。",
-      input: "训练好的模型、用户输入",
-      output: "面向用户的回答文本",
-      points: [
-        "推理通常不更新模型参数，而是使用已训练的参数生成回答。",
-        "部署需要兼顾响应延迟、吞吐量与显存占用。"
-      ]
-    }
-  ];
-
-  bindWorkflow(document.getElementById("flow"), document.getElementById("detail"), stages);
-</script>
 </body>
 </html>

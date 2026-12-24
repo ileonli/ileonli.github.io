@@ -9,7 +9,18 @@
 <body>
 <main class=ui-card>
   <h1>稀疏索引查找</h1>
-  <div class=ui-inline>
+  <table class="ui-table ui-center" aria-label=稀疏索引与数据范围>
+    <thead>
+      <tr><th>primary.idx</th><th>Granule</th><th>user_id</th><th>扫描</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <div class=ui-metrics data-columns=3 role=status>
+    <dl class=ui-kv><dt>候选 Granule</dt><dd id=candGranules></dd></dl>
+    <dl class=ui-kv><dt>候选数据行</dt><dd id=candRows></dd></dl>
+    <dl class=ui-kv><dt>匹配结果</dt><dd data-highlight id=matches></dd></dl>
+  </div>
+  <footer class="ui-detail ui-inline">
     <label for=target>查询 user_id =</label>
     <input class=ui-input id=target type=text inputmode=numeric value=13 autocomplete=off>
     <div class=ui-inline role=group aria-label=示例值>
@@ -18,18 +29,7 @@
       <button class=ui-button>35</button>
       <button class=ui-button>9</button>
     </div>
-  </div>
-  <table class="ui-table ui-center" aria-label=稀疏索引与数据范围>
-    <thead>
-      <tr><th>primary.idx</th><th>Granule</th><th>user_id</th><th>扫描</th></tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-  <div class="ui-detail ui-metrics" data-columns=3 role=status>
-    <dl class=ui-kv><dt>候选 Granule</dt><dd id=candGranules></dd></dl>
-    <dl class=ui-kv><dt>候选数据行</dt><dd id=candRows></dd></dl>
-    <dl class=ui-kv><dt>匹配结果</dt><dd id=matches></dd></dl>
-  </div>
+  </footer>
 </main>
 
 <script>
@@ -73,6 +73,7 @@
       // 主键可以重复，查询值等于下一组首键时，前一组仍可能包含它。
       const candidate = query >= data[i][0] && (i === data.length - 1 || query <= data[i + 1][0]);
       row.toggleAttribute("data-muted", !candidate);
+      row.toggleAttribute("data-selected", candidate);
       start.toggleAttribute("data-highlight", candidate);
       status.toggleAttribute("data-highlight", candidate);
       status.textContent = candidate ? "读取" : "跳过";
@@ -88,7 +89,9 @@
     });
     document.getElementById("candGranules").textContent = candidates + " / " + data.length;
     document.getElementById("candRows").textContent = scanned + " / " + total;
-    document.getElementById("matches").textContent = Number.isFinite(query) ? matches + " 行" : "请输入数字";
+    const result = document.getElementById("matches");
+    result.toggleAttribute("data-highlight", Number.isFinite(query));
+    result.textContent = Number.isFinite(query) ? matches + " 行" : "请输入数字";
   }
   target.oninput = update;
   for (const button of buttons) {

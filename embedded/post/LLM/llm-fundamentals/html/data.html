@@ -9,71 +9,36 @@
 <body>
 <main class=ui-card>
   <h1>训练数据来源</h1>
-  <div class=ui-tabs role=tablist aria-label=数据来源>
-    <button role=tab id=web aria-controls=detail aria-selected=true>网页</button>
-    <button role=tab id=code aria-controls=detail>代码</button>
-    <button role=tab id=books aria-controls=detail>书籍</button>
-    <button role=tab id=forums aria-controls=detail>论坛</button>
-    <button role=tab id=papers aria-controls=detail>论文</button>
-    <button role=tab id=encyclopedia aria-controls=detail>百科</button>
-  </div>
-  <section class=ui-stack id=detail role=tabpanel tabindex=0 aria-live=polite>
-    <p class=ui-prose id=excerpt></p>
-    <pre class=ui-code hidden><code></code></pre>
-    <a class=ui-caption target=_blank rel="noopener noreferrer" hidden></a>
-  </section>
+  <dl class=ui-rows>
+    <div>
+      <dt>网页</dt>
+      <dd>HTTP/1.1 请求由请求行、请求头和可选的消息体组成。服务器通过状态码表示处理结果。</dd>
+    </div>
+    <div>
+      <dt>代码</dt>
+      <dd><pre class=ui-code><code>def total(values):
+    return sum(values)</code></pre></dd>
+    </div>
+    <div>
+      <dt>书籍</dt>
+      <dd>向量可以用一组有序的数表示。两个向量相加时，需要将对应位置的数分别相加。</dd>
+    </div>
+    <div>
+      <dt>论坛</dt>
+      <dd>为什么修改列表 b 时，列表 a 也变了？<br>因为赋值后两个变量指向同一个列表。需要副本时可以用 <code>a.copy()</code>。</dd>
+    </div>
+    <div>
+      <dt>论文</dt>
+      <dd class=ui-stack data-tight>
+        <span lang=en>We investigate the optimal model size and number of tokens for training a transformer language model under a given compute budget.</span>
+        <a class=ui-caption lang=en href=https://arxiv.org/abs/2203.15556 target=_blank rel="noopener noreferrer">Training Compute-Optimal Large Language Models</a>
+      </dd>
+    </div>
+    <div>
+      <dt>百科</dt>
+      <dd>Unicode 为字符分配码点。UTF-8 用一到四个字节表示一个 Unicode 标量值。</dd>
+    </div>
+  </dl>
 </main>
-
-<script type=module>
-  import { bindTabs } from "/ui/tabs.js";
-
-  const sources = {
-    web: {
-      body: "HTTP/1.1 请求由请求行、请求头和可选的消息体组成。客户端使用请求方法说明希望执行的操作，服务器通过状态码表示处理结果。",
-    },
-    code: {
-      body: `# 计算一组数的总和
-def total(values):
-    result = 0
-    for value in values:
-        result += value
-    return result`,
-    },
-    books: {
-      body: "向量可以用一组有序的数表示。两个向量相加时，需要将对应位置的数分别相加。\n\n矩阵由多行、多列的数组成。矩阵乘法要求左侧矩阵的列数等于右侧矩阵的行数。",
-    },
-    forums: {
-      body: "提问：Python 中把列表 a 赋值给 b 后，修改 b 为什么会影响 a？\n回复：这条赋值让两个变量引用同一个列表。若只需要复制列表的第一层元素，可以使用 a.copy()。",
-    },
-    papers: {
-      body: "We investigate the optimal model size and number of tokens for training a transformer language model under a given compute budget.",
-      reference: {
-        title: "Training Compute-Optimal Large Language Models",
-        url: "https://arxiv.org/abs/2203.15556",
-      },
-    },
-    encyclopedia: {
-      body: "Unicode 为字符分配码点。UTF-8 是 Unicode 的一种编码方式，使用一个到四个字节表示一个码点。字符的码点与 UTF-8 编码后的字节值属于不同层面的表示。",
-    },
-  };
-
-  const panel = document.getElementById("detail");
-  const excerpt = document.getElementById("excerpt");
-  const code = panel.querySelector("pre");
-  const link = panel.querySelector("a");
-  bindTabs(document.querySelector(".ui-tabs"), tab => {
-    const source = sources[tab.id];
-    panel.setAttribute("aria-labelledby", tab.id);
-    excerpt.hidden = tab.id === "code";
-    code.hidden = !excerpt.hidden;
-    const target = code.hidden ? excerpt : code.querySelector("code");
-    target.textContent = source.body;
-    link.hidden = !source.reference;
-    if (source.reference) {
-      link.textContent = source.reference.title;
-      link.href = source.reference.url;
-    }
-  });
-</script>
 </body>
 </html>

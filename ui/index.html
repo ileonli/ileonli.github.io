@@ -5,16 +5,9 @@
 <meta name=viewport content="width=device-width, initial-scale=1">
 <title>图解组件</title>
 <link rel=stylesheet href=/ui/embed.css>
-<style>
-  html { background: var(--surface); }
-  main { max-width: 1000px; margin: auto; padding: 24px; display: grid; gap: 16px; }
-  @media (max-width: 720px) {
-    main { padding: 16px; }
-  }
-</style>
 </head>
 <body>
-<main>
+<main class=ui-gallery>
   <header class=ui-inline data-between>
     <div class=ui-inline>
       <svg width=20 height=20 viewBox="0 0 20 20" fill=none stroke=currentColor stroke-width=1.5 aria-hidden=true>
@@ -31,53 +24,47 @@
     </fieldset>
   </header>
 
-  <section class=ui-lab>
-    <header class=ui-inline data-between>
-      <h2>采样温度</h2>
-      <button type=button class=ui-button data-plain id=reset>
-        <svg width=14 height=14 viewBox="0 0 16 16" fill=none stroke=currentColor stroke-width=1.5 stroke-linecap=round stroke-linejoin=round aria-hidden=true>
-          <path d="M2 2v4h4M2.5 6a6 6 0 1 1 0 4"/>
-        </svg>
-        重置
-      </button>
-    </header>
-    <div class=ui-stack>
-      <div class=ui-slider>
+  <div class=ui-examples data-overview>
+    <section class=ui-card>
+      <header class=ui-inline data-between>
+        <h2>采样温度</h2>
+        <button type=button class=ui-button data-plain id=reset>重置</button>
+      </header>
+      <div class=ui-stack>
+        <p class=ui-caption>今天天气很…</p>
+        <ul class=ui-bars id=candidates>
+          <li><span>好</span><meter class=ui-meter aria-label=好 value=0></meter><output></output></li>
+          <li><span>差</span><meter class=ui-meter aria-label=差 value=0></meter><output></output></li>
+          <li><span>热</span><meter class=ui-meter aria-label=热 value=0></meter><output></output></li>
+          <li><span>凉爽</span><meter class=ui-meter aria-label=凉爽 value=0></meter><output></output></li>
+        </ul>
+      </div>
+      <footer class=ui-slider>
         <label for=temperature>温度 T</label>
         <output for=temperature id=reading>1.0</output>
         <input type=range id=temperature min=0.1 max=2 step=0.1 value=1>
-      </div>
-      <pre class=ui-code><code>p = softmax(logits / T)</code></pre>
-      <p class=ui-note>温度越高，候选词的概率越接近。</p>
-    </div>
-    <div class=ui-stack>
-      <h3>今天天气很…</h3>
-      <ul class=ui-bars id=candidates>
-        <li><span class=ui-badge>好</span><meter class=ui-meter aria-label=好 value=0></meter><output></output></li>
-        <li><span class=ui-badge>差</span><meter class=ui-meter aria-label=差 value=0></meter><output></output></li>
-        <li><span class=ui-badge>热</span><meter class=ui-meter aria-label=热 value=0></meter><output></output></li>
-        <li><span class=ui-badge>凉爽</span><meter class=ui-meter aria-label=凉爽 value=0></meter><output></output></li>
-      </ul>
-    </div>
-  </section>
+      </footer>
+    </section>
 
-  <div class=ui-metrics data-columns=2>
     <section class=ui-card>
       <header class=ui-inline data-between>
         <h2>注意力权重</h2>
         <span class=ui-caption>点击格子查看权重</span>
       </header>
-      <table class=ui-heatmap data-tone=cyan aria-label=因果注意力权重>
+      <table class=ui-heatmap data-tone=green aria-label=因果注意力权重>
         <thead><tr><th></th><th>我</th><th>喜欢</th><th>人工</th><th>智能</th></tr></thead>
         <tbody id=weights></tbody>
       </table>
-      <p class=ui-note id=selection role=status></p>
+      <footer class=ui-inline data-between role=status>
+        <span id=selection></span>
+        <strong class=ui-result id=weight></strong>
+      </footer>
     </section>
 
     <section class=ui-card>
       <header class=ui-inline data-between>
         <h2>显存占用</h2>
-        <span class=ui-badge>24 GiB</span>
+        <span class=ui-caption><span id=count></span> · 共 24 GiB</span>
       </header>
       <div class=ui-inline>
         <div class=ui-donut data-tone=purple>
@@ -87,45 +74,49 @@
           </svg>
           <output id=percent></output>
         </div>
-        <fieldset class="ui-checklist ui-grow" id=allocation aria-label=显存分配>
+        <div class="ui-metrics ui-grow" data-columns=2 data-fixed>
+          <dl class=ui-kv><dt>已占用</dt><dd id=used></dd></dl>
+          <dl class=ui-kv><dt>可用</dt><dd id=free></dd></dl>
+        </div>
+      </div>
+      <footer class=ui-detail>
+        <fieldset class=ui-checklist id=allocation aria-label=显存分配>
           <label><input type=checkbox value=12 checked>模型权重<span class=ui-caption>12 GiB</span></label>
           <label><input type=checkbox value=6 checked>KV 缓存<span class=ui-caption>6 GiB</span></label>
           <label><input type=checkbox value=2>临时张量<span class=ui-caption>2 GiB</span></label>
         </fieldset>
-      </div>
-      <div class=ui-detail>
-        <div class=ui-metrics data-columns=3>
-          <dl class=ui-kv><dt>已占用</dt><dd id=used></dd></dl>
-          <dl class=ui-kv><dt>可用</dt><dd id=free></dd></dl>
-          <dl class=ui-kv><dt>占用项</dt><dd id=count></dd></dl>
+      </footer>
+    </section>
+
+    <section class=ui-card data-wide>
+      <header class=ui-inline data-between>
+        <h2>连续批处理</h2>
+        <span class=ui-caption id=roundSummary></span>
+      </header>
+      <div class=ui-stack>
+        <div class=ui-plots>
+          <div class=ui-stack>
+            <h3>执行区间</h3>
+            <ul class=ui-timeline id=lanes aria-label=请求执行区间></ul>
+          </div>
+          <div class=ui-stack>
+            <h3>每轮请求数</h3>
+            <ul class=ui-columns id=columns aria-label=每轮执行的请求数></ul>
+          </div>
+        </div>
+        <div class=ui-metrics data-columns=3 aria-live=polite>
+          <dl class=ui-kv><dt>等待中</dt><dd id=waiting></dd></dl>
+          <dl class=ui-kv><dt>执行中</dt><dd id=running></dd></dl>
+          <dl class=ui-kv><dt>已完成</dt><dd id=done></dd></dl>
         </div>
       </div>
-    </section>
-  </div>
-
-  <section class=ui-lab data-even>
-    <header class=ui-inline data-between>
-      <h2>连续批处理</h2>
-      <div class=ui-inline>
+      <footer class=ui-inline data-between>
         <button class=ui-button type=button id=prev>上一轮</button>
         <ol class=ui-stepper id=rounds aria-label=当前轮次></ol>
         <button class=ui-button type=button data-primary id=next>下一轮</button>
-      </div>
-    </header>
-    <div class=ui-stack>
-      <h3>请求执行区间</h3>
-      <ul class=ui-timeline id=lanes></ul>
-    </div>
-    <div class=ui-stack>
-      <h3>每轮执行的请求数</h3>
-      <ul class=ui-columns id=columns></ul>
-    </div>
-    <ol class=ui-workflow aria-live=polite>
-      <li><strong>等待中</strong><span class=ui-caption id=waiting></span></li>
-      <li aria-current=step><strong>执行中</strong><span class=ui-caption id=running></span></li>
-      <li><strong>已完成</strong><span class=ui-caption id=done></span></li>
-    </ol>
-  </section>
+      </footer>
+    </section>
+  </div>
 </main>
 
 <script type=module>
@@ -179,7 +170,8 @@
       button.onclick = () => {
         matrix.querySelector("[aria-pressed=true]")?.setAttribute("aria-pressed", "false");
         button.setAttribute("aria-pressed", "true");
-        byId("selection").textContent = words[i] + " → " + word + " 的注意力权重为 " + button.textContent + "。";
+        byId("selection").textContent = words[i] + " → " + word;
+        byId("weight").textContent = button.textContent;
       };
       cell.append(button);
     });
@@ -236,6 +228,7 @@
   }
   function showRound(round) {
     current = round;
+    byId("roundSummary").textContent = "第 " + round + " 轮 · " + active(round).length + " 个请求";
     byId("prev").disabled = round === 1;
     byId("next").disabled = round === rounds;
     for (const list of [byId("rounds"), byId("columns")]) {

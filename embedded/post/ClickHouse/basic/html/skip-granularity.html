@@ -8,14 +8,15 @@
 </head>
 <body>
 <main class=ui-card>
-  <h1>跳数索引的粒度</h1>
-  <pre class=ui-code data-wrap><code>INDEX idx_user user_id TYPE bloom_filter(0.01) GRANULARITY 4
-SETTINGS index_granularity = 8192</code></pre>
-  <section class=ui-card>
-    <header class=ui-inline data-between>
-      <h2>一个跳数索引块</h2>
-      <span class=ui-badge>GRANULARITY 4</span>
-    </header>
+  <header class=ui-inline data-between>
+    <h1>一个跳数索引块</h1>
+    <code>GRANULARITY 4</code>
+  </header>
+  <div class=ui-inline>
+    <strong class=ui-result>32,768 行</strong>
+    <span class=ui-caption>4 个 Granule × 8,192 行</span>
+  </div>
+  <section class=ui-stack>
     <div class=ui-metrics data-columns=4>
       <dl class=ui-kv><dt>G1</dt><dd>8192 行</dd></dl>
       <dl class=ui-kv><dt>G2</dt><dd>8192 行</dd></dl>
@@ -23,7 +24,8 @@ SETTINGS index_granularity = 8192</code></pre>
       <dl class=ui-kv><dt>G4</dt><dd>8192 行</dd></dl>
     </div>
   </section>
-  <p class=ui-note>每个索引块覆盖 4 × 8192 = 32768 行。</p>
+  <pre class=ui-code data-wrap><code>INDEX idx_user user_id TYPE bloom_filter(0.01) GRANULARITY 4
+SETTINGS index_granularity = 8192</code></pre>
 </main>
 </body>
 </html>

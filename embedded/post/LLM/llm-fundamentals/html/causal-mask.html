@@ -8,65 +8,73 @@
 </head>
 <body>
 <main class=ui-card>
-<h1>因果掩码（Causal Mask）</h1>
-<div class=ui-tabs role="tablist" aria-label="注意力计算步骤">
-  <button type="button" role="tab" id="tab-raw" aria-controls="panel" aria-selected="false" tabindex="-1" data-stage="raw">原始分数</button>
-  <button type="button" role="tab" id="tab-mask" aria-controls="panel" aria-selected="true" tabindex="0" data-stage="mask">添加掩码</button>
-  <button type="button" role="tab" id="tab-softmax" aria-controls="panel" aria-selected="false" tabindex="-1" data-stage="softmax">Softmax</button>
-</div>
-<section class=ui-stack data-tone=green id=panel role=tabpanel tabindex=0 aria-labelledby=tab-mask>
-  <div class=ui-inline>
-    <span class="ui-caption ui-axis">Query（当前 Token）</span>
-    <table class=ui-heatmap data-axes aria-label=注意力矩阵>
-      <caption class=ui-caption>Key（被关注的 Token）</caption>
-      <thead><tr><th></th><th scope=col>我</th><th scope=col>喜欢</th><th scope=col>人工</th><th scope=col>智能</th></tr></thead>
-      <tbody id=matrix></tbody>
-    </table>
-  </div>
-  <div class="ui-legend ui-caption" id=legend>
-    <span data-swatch>允许关注</span>
-    <span data-swatch data-blocked>禁止关注</span>
-  </div>
-</section>
+  <header class=ui-inline data-between>
+    <h1>因果掩码</h1>
+    <span class=ui-caption>行是 Query，列是 Key</span>
+  </header>
+  <ol class=ui-workflow>
+    <li>
+      <h2>原始分数</h2>
+      <table class=ui-heatmap data-axes data-tone=cyan aria-label=原始分数></table>
+    </li>
+    <li>
+      <h2>添加掩码</h2>
+      <table class=ui-heatmap data-axes data-tone=cyan aria-label=添加掩码后的分数></table>
+    </li>
+    <li>
+      <h2>Softmax 权重</h2>
+      <table class=ui-heatmap data-axes data-tone=green aria-label=归一化后的注意力权重></table>
+    </li>
+  </ol>
+  <p class="ui-note ui-detail">第二行中，后两个位置的分数从 1 和 2 变为 −∞，对应的权重变为 0。前两个位置分到全部权重。</p>
 </main>
+
 <script type=module>
   import { setHeat } from "/ui/charts.js";
-  import { bindTabs } from "/ui/tabs.js";
 
   const tokens = ["我", "喜欢", "人工", "智能"];
-  const scores = [[1,2,3,4],[2,3,1,2],[1,3,2,1],[2,1,2,3]];
-  const body = document.getElementById("matrix");
-  function weights(row, index) {
-    const allowed = row.slice(0,index+1);
-    const max = Math.max(...allowed);
-    const exp = allowed.map(x=>Math.exp(x-max));
-    const sum = exp.reduce((a,b)=>a+b,0);
-    return row.map((_,j)=>j<=index?exp[j]/sum:0);
+  const scores = [[1, 2, 3, 4], [2, 3, 1, 2], [1, 3, 2, 1], [2, 1, 2, 3]];
+  const tables = [...document.querySelectorAll(".ui-heatmap")];
+
+  function header(row, text, scope) {
+    const th = document.createElement("th");
+    th.scope = scope;
+    th.textContent = text;
+    row.append(th);
   }
-  function render(stage) {
-    document.getElementById("panel").setAttribute("aria-labelledby","tab-"+stage);
-    body.replaceChildren();
-    scores.forEach((row,i)=>{
-      const tr=document.createElement("tr");
-      const th=document.createElement("th");
-      th.scope="row";th.textContent=tokens[i];tr.append(th);
-      const w=weights(row,i);
-      row.forEach((v,j)=>{
-        const td=document.createElement("td");
-        const blocked=stage!=="raw"&&j>i;
-        td.toggleAttribute("data-blocked", blocked);
-        if (stage === "softmax" && !blocked) {
-          setHeat(td, w[j]);
-        }
-        td.textContent=stage==="raw"?String(v):stage==="mask"?(blocked?"−∞":String(v)):(blocked?"0":w[j].toFixed(2));
-        td.title=tokens[i]+" → "+tokens[j]+"："+(stage==="softmax"?w[j].toFixed(6):td.textContent);
-        tr.append(td);
-      });
-      body.append(tr);
+
+  for (const table of tables) {
+    const labels = table.createTHead().insertRow();
+    header(labels, "", "col");
+    for (const token of tokens) header(labels, token, "col");
+    table.createTBody();
+  }
+
+  scores.forEach((scoresRow, i) => {
+    const [raw, masked, weights] = tables.map(table => {
+      const row = table.tBodies[0].insertRow();
+      header(row, tokens[i], "row");
+      return row;
     });
-    document.getElementById("legend").hidden = stage === "raw";
-  }
-  bindTabs(document.querySelector(".ui-tabs"), tab => render(tab.dataset.stage));
+    const allowed = scoresRow.slice(0, i + 1);
+    const max = Math.max(...allowed);
+    const exp = allowed.map(score => Math.exp(score - max));
+    const sum = exp.reduce((a, b) => a + b, 0);
+    scoresRow.forEach((score, j) => {
+      raw.insertCell().textContent = score;
+      const value = masked.insertCell();
+      const weight = weights.insertCell();
+      if (j > i) {
+        value.dataset.blocked = weight.dataset.blocked = "";
+        value.textContent = "−∞";
+        weight.textContent = "0";
+      } else {
+        value.textContent = score;
+        setHeat(weight, exp[j] / sum);
+        weight.textContent = (exp[j] / sum).toFixed(2);
+      }
+    });
+  });
 </script>
 </body>
 </html>

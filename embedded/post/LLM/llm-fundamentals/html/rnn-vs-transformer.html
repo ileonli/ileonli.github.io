@@ -13,13 +13,13 @@
     <p class=ui-caption>我 / 喜欢 / 人工 / 智能 · 4 个 Token</p>
   </header>
 
-  <div class=ui-metrics data-columns=2>
-    <section class=ui-card aria-labelledby="rnn-title">
+  <div class=ui-metrics data-columns=2 data-compare>
+    <section class=ui-stack aria-labelledby="rnn-title">
       <div class=ui-inline data-between>
         <h2 id="rnn-title">RNN / LSTM</h2>
         <span class=ui-badge>串行处理</span>
       </div>
-      <svg class=ui-diagram width="320" height="144" role="img" aria-label="RNN 串行展开：每个隐藏状态依赖前一个隐藏状态和当前输入 Token">
+      <svg class=ui-diagram height="144" role="img" aria-label="RNN 串行展开：每个隐藏状态依赖前一个隐藏状态和当前输入 Token">
         <defs>
           <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0 0 L8 4 L0 8 Z"/>
@@ -64,12 +64,12 @@
       <p class=ui-note>后一个隐藏状态必须等待前一个隐藏状态计算完成。</p>
     </section>
 
-    <section class=ui-card aria-labelledby="transformer-title">
+    <section class=ui-stack aria-labelledby="transformer-title">
       <div class=ui-inline data-between>
         <h2 id="transformer-title">Transformer</h2>
         <span class=ui-badge>层内并行</span>
       </div>
-      <svg class=ui-diagram width="320" height="144" role="img" aria-label="Transformer 并行处理：每个位置通过因果注意力直接获取前文信息">
+      <svg class=ui-diagram height="144" role="img" aria-label="Transformer 并行处理：每个位置通过因果注意力直接获取前文信息">
         <g>
           <line class="edge accent" x1="12.5%" y1="104" x2="12.5%" y2="68"/>
           <line class="edge accent" data-muted x1="12.5%" y1="104" x2="37.5%" y2="68"/>

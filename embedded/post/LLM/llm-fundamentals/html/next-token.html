@@ -10,21 +10,25 @@
 <main class=ui-card>
   <div class=ui-inline data-between>
     <h1>逐步生成文本</h1>
-    <span class=ui-caption id="progress" aria-label="已生成的 Token 数量">0 / 9 Token</span>
+    <span class=ui-caption id="progress" aria-label="已生成的 Token 数量">1 / 9 Token</span>
   </div>
-  <div class=ui-stack id=result role=status aria-live=polite aria-atomic=true data-tight>
-    <span class=ui-caption>本轮上下文</span>
-    <div class=ui-inline id=context></div>
-    <div class=ui-inline id=prediction hidden>
-      <span class=ui-caption>本轮生成</span>
-      <span id=latest></span>
+  <div class=ui-stack data-tight>
+    <span class=ui-caption>生成序列</span>
+    <div class=ui-inline id=sequence></div>
+  </div>
+  <div class="ui-detail ui-stack" data-tight role=status aria-atomic=true>
+    <span class=ui-caption>本轮上下文 → 下一个 Token</span>
+    <div class=ui-inline>
+      <span id=context></span>
+      <span aria-hidden=true>→</span>
+      <strong id=latest></strong>
     </div>
   </div>
-  <div class=ui-inline>
+  <footer class=ui-inline>
     <button class=ui-button data-primary id="play" type="button" aria-pressed="false">播放</button>
     <button class=ui-button id="next" type="button">下一步</button>
     <button class=ui-button data-plain id="reset" type="button">重置</button>
-  </div>
+  </footer>
 </main>
 
 <script type=module>
@@ -33,17 +37,24 @@
   const prompt = "今天天气很";
   const predictions = ["好", "，", "我", "们", "出", "去", "玩", "吧", "。"];
   const $ = id => document.getElementById(id);
-  let completed = 0;
+  let completed = 1;
   let timer = null;
 
-  function token(value) {
-    const chip = document.createElement("span");
+  const tokens = predictions.map((value, index) => {
+    const chip = document.createElement("button");
     chip.className = "ui-badge";
     chip.dataset.token = "";
     chip.dataset.tone = tokenTone(value);
     chip.textContent = value;
+    chip.setAttribute("aria-label", "第 " + (index + 1) + " 步，生成 " + value);
+    chip.onclick = () => {
+      pause();
+      completed = index + 1;
+      render();
+    };
+    $("sequence").append(chip);
     return chip;
-  }
+  });
 
   function controls() {
     const done = completed === predictions.length;
@@ -54,14 +65,9 @@
   }
 
   function render() {
-    const previous = predictions.slice(0, Math.max(0, completed - 1));
-    $("context").replaceChildren(prompt, ...previous.map(token));
-    $("prediction").hidden = completed === 0;
-    if (completed > 0) {
-      const output = token(predictions[completed - 1]);
-      output.setAttribute("aria-current", "true");
-      $("latest").replaceChildren(output);
-    }
+    $("context").textContent = prompt + predictions.slice(0, completed - 1).join("");
+    $("latest").textContent = predictions[completed - 1];
+    tokens.forEach((chip, i) => chip.setAttribute("aria-pressed", i === completed - 1));
     $("progress").textContent = completed + " / " + predictions.length + " Token";
     controls();
   }
@@ -89,7 +95,7 @@
   });
   $("reset").addEventListener("click", () => {
     pause();
-    completed = 0;
+    completed = 1;
     render();
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });

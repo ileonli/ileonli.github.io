@@ -12,27 +12,39 @@
     <h1>查询条件与索引裁剪</h1>
     <code>ORDER BY (app_id, date)</code>
   </header>
-  <fieldset class="ui-choice ui-mono">
-    <legend>查询条件</legend>
-    <label><input type=radio name=filter value=app>app_id = 'B'</label>
-    <label><input type=radio name=filter value=both checked>app_id = 'B' AND date = 2</label>
-    <label><input type=radio name=filter value=date>date = 2</label>
-  </fieldset>
   <div class="ui-metrics ui-center" data-columns=3 id=apps></div>
-  <p class=ui-note id=desc role=status></p>
+  <fieldset class=ui-checklist>
+    <legend>查询条件</legend>
+    <label>
+      <input type=radio name=filter value=app>
+      <span class=ui-stack data-tight>
+        <code>app_id = 'B'</code>
+        <span class=ui-note>只查首列，B 组的三行连续排列。</span>
+      </span>
+    </label>
+    <label>
+      <input type=radio name=filter value=both checked>
+      <span class=ui-stack data-tight>
+        <code>app_id = 'B' AND date = 2</code>
+        <span class=ui-note>先找到 B 组，再按组内有序的日期定位第 2 天。</span>
+      </span>
+    </label>
+    <label>
+      <input type=radio name=filter value=date>
+      <span class=ui-stack data-tight>
+        <code>date = 2</code>
+        <span class=ui-note>只查日期，第 2 天的数据分散在三个组里，无法对整列日期做二分查找。</span>
+      </span>
+    </label>
+  </fieldset>
 </main>
 
 <script>
-  const descriptions = {
-    app: "按首列 app_id 查询，只需关注 B 这一组。",
-    both: "先按 app_id 找到 B 这一组，再按组内有序的 date 定位到第 2 天。",
-    date: "第 2 天的数据分散在不同 app_id 中，无法直接对整个日期列执行二分查找。",
-  };
-
   const cells = [];
   for (const app of ["A", "B", "C"]) {
     const group = document.createElement("section");
     group.className = "ui-stack";
+    group.dataset.tight = "";
     const name = document.createElement("h2");
     name.textContent = "App " + app;
     group.append(name);
@@ -40,7 +52,6 @@
       const cell = document.createElement("span");
       cell.className = "ui-badge";
       cell.dataset.cell = "";
-      cell.textContent = "date " + date;
       group.append(cell);
       cells.push({ app, date, cell });
     }
@@ -51,8 +62,8 @@
     for (const { app, date, cell } of cells) {
       const match = (filter === "date" || app === "B") && (filter === "app" || date === 2);
       cell.toggleAttribute("data-done", match);
+      cell.textContent = (match ? "✓ " : "") + "date " + date;
     }
-    document.getElementById("desc").textContent = descriptions[filter];
   }
 
   document.querySelector("fieldset").onchange = event => apply(event.target.value);

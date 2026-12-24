@@ -8,99 +8,57 @@
 </head>
 <body>
 <main class=ui-card>
-  <div class=ui-tabs role="tablist" aria-label="特殊 Token 示例">
-    <button id="tab-boundary" role="tab" aria-controls="boundary" aria-selected="true">序列边界</button>
-    <button id="tab-pad" role="tab" aria-controls="pad" aria-selected="false" tabindex="-1">填充掩码</button>
-    <button id="tab-chat" role="tab" aria-controls="chat" aria-selected="false" tabindex="-1">对话模板</button>
-    <button id="tab-vocab" role="tab" aria-controls="vocab" aria-selected="false" tabindex="-1">词表编码</button>
-  </div>
-
-  <section class=ui-stack id="boundary" role="tabpanel" aria-labelledby="tab-boundary">
+  <h1>特殊 Token</h1>
+  <section class=ui-stack>
     <header class=ui-inline data-between>
-      <h2>如何标记序列的起止？</h2>
-      <fieldset class=ui-checklist><label><input type=checkbox checked>添加边界</label></fieldset>
+      <h2>序列边界</h2>
+      <span class=ui-caption>BOS 标记开始，EOS 标记结束</span>
     </header>
-    <div class=ui-stack>
-      <div class=ui-inline data-between>
-        <div class=ui-inline><span class=ui-caption>原始文本</span>我喜欢人工智能</div>
-        <span class=ui-badge id="length"></span>
-      </div>
-      <div class=ui-stack data-tight>
-        <span class=ui-caption>Token 与对应的 Token ID</span>
-        <div class=ui-sequence id=tokens></div>
-      </div>
-    </div>
-    <p class=ui-note aria-live="polite"></p>
+    <div class=ui-sequence id=tokens aria-label="Token 与对应的 Token ID"></div>
   </section>
-
-  <section class=ui-stack id="pad" role="tabpanel" aria-labelledby="tab-pad" hidden>
+  <section class="ui-stack ui-detail">
     <header class=ui-inline data-between>
-      <h2>补齐后，哪些位置需要忽略？</h2>
-      <fieldset class=ui-checklist><label><input type=checkbox checked>显示掩码</label></fieldset>
+      <h2>填充与掩码</h2>
+      <span class=ui-caption>1 表示保留，0 表示忽略 PAD</span>
     </header>
-    <div class=ui-stack id="batch"></div>
-    <p class=ui-note aria-live="polite"></p>
+    <div class=ui-stack data-tight id=batch></div>
   </section>
-
-  <section class=ui-stack id="chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+  <section class="ui-stack ui-detail">
     <header class=ui-inline data-between>
-      <h2>模型如何区分消息角色？</h2>
-      <fieldset class=ui-checklist><label><input type=checkbox checked>套用模板</label></fieldset>
+      <h2>对话模板</h2>
+      <span class=ui-caption>角色标记 → 消息 → 结束标记</span>
     </header>
-    <div class=ui-stack id="messages"></div>
-    <p class=ui-note aria-live="polite"></p>
+    <div class=ui-stack data-tight id=messages></div>
   </section>
-
-  <section class=ui-stack id="vocab" role="tabpanel" aria-labelledby="tab-vocab" hidden>
+  <section class="ui-stack ui-detail">
     <header class=ui-inline data-between>
-      <h2>同一串字符如何编码？</h2>
+      <h2>词表编码</h2>
       <select class="ui-input ui-mono" id="symbol" aria-label="选择特殊 Token"></select>
     </header>
-    <div class=ui-stack aria-live="polite">
+    <div class=ui-metrics data-columns=2 aria-live=polite>
       <div class=ui-stack data-tight>
-        <div class=ui-inline data-between>
+        <div class=ui-inline>
           <span>普通文本</span>
           <span class=ui-badge>5 个 Token</span>
         </div>
         <div class="ui-inline ui-mono" id=ordinary></div>
       </div>
       <div class=ui-stack data-tight>
-        <div class=ui-inline data-between>
+        <div class=ui-inline>
           <span>特殊 Token</span>
           <span class=ui-badge>1 个 Token</span>
         </div>
         <div class="ui-inline ui-mono" id=special></div>
       </div>
     </div>
-    <div class="ui-detail ui-metrics" data-columns=3 aria-label=词表构成>
-      <dl class=ui-kv><dt>普通 Token</dt><dd>32,000</dd></dl>
-      <dl class=ui-kv><dt>特殊 Token</dt><dd>7</dd></dl>
-      <dl class=ui-kv><dt>词表大小</dt><dd>32,007</dd></dl>
-    </div>
+    <p class=ui-note>32,000 个普通 Token + 7 个特殊 Token = 32,007 个词表项</p>
   </section>
 </main>
 
 <script type=module>
-  import { bindTabs } from "/ui/tabs.js";
   import { tokenTone } from "/ui/tokens.js";
 
   const byId = id => document.getElementById(id);
-  bindTabs(document.querySelector(".ui-tabs"), tab => {
-    for (const panel of document.querySelectorAll("[role=tabpanel]")) {
-      panel.hidden = panel.id !== tab.getAttribute("aria-controls");
-    }
-  });
-
-  function bindSwitch(id, on, off, update) {
-    const panel = byId(id);
-    const input = panel.querySelector('input');
-    function render() {
-      panel.querySelector('.ui-note').textContent = input.checked ? on : off;
-      update(input.checked);
-    }
-    input.addEventListener('change', render);
-    render();
-  }
 
   function span(className, text = '') {
     const element = document.createElement('span');
@@ -127,7 +85,6 @@
   function withId(chip, id) {
     const pair = span('ui-pair');
     const number = span('ui-caption', id);
-    if (chip.dataset.tone) number.dataset.tone = chip.dataset.tone;
     number.setAttribute('aria-label', 'Token ID ' + id);
     pair.append(chip, number);
     return pair;
@@ -137,78 +94,41 @@
   const start = withId(token('BOS', 'bos'), specialIds.bos);
   const end = withId(token('EOS', 'eos'), specialIds.eos);
   byId('tokens').append(start, ...content.map(([text, id]) => withId(token(text), id)), end);
-  bindSwitch('boundary',
-    'BOS 标记序列开始，EOS 标记序列结束。中间 3 个 Token 的 ID 保持不变。',
-    '分词后得到 3 个内容 Token，序列中还没有起止标记。',
-    enabled => {
-      start.hidden = end.hidden = !enabled;
-      byId('length').textContent = (content.length + (enabled ? 2 : 0)) + ' 个 Token';
-    }
-  );
 
   const sequences = [['我', '喜欢', '苹果'], ['今天天气', '很好'], ['早上好']];
   const width = Math.max(...sequences.map(row => row.length));
-  const masks = [];
-  sequences.forEach((words, index) => {
-    const row = span('ui-stack');
-    row.dataset.tight = '';
+  sequences.forEach(words => {
     const columns = span('ui-inline');
     columns.dataset.even = '';
+    const mask = [];
     for (let i = 0; i < width; i++) {
       const padding = i >= words.length;
-      const cell = span('ui-pair');
       const chip = padding ? token('PAD', 'pad') : token(words[i]);
-      const mask = span('ui-caption', padding ? '0' : '1');
-      masks.push({ mask, chip, padding });
-      cell.append(chip, mask);
-      columns.append(cell);
+      if (padding) chip.dataset.masked = '';
+      mask.push(padding ? 0 : 1);
+      columns.append(chip);
     }
-    row.append(span('ui-caption', '序列 ' + (index + 1)), columns);
-    byId('batch').append(row);
+    columns.append(span('ui-caption ui-mono', '[' + mask.join(' ') + ']'));
+    byId('batch').append(columns);
   });
-  bindSwitch('pad',
-    '每个 Token 下方是对应的注意力掩码（Attention Mask）。1 表示保留，0 表示屏蔽填充位置。',
-    '用 PAD 把每条序列补到 3 个位置。如果不加掩码，模型仍可能关注填充位置。',
-    enabled => {
-      for (const { mask, chip, padding } of masks) {
-        mask.hidden = !enabled;
-        chip.toggleAttribute('data-masked', padding && enabled);
-      }
-    }
-  );
 
   const messages = [
-    ['system', '系统', '你是一个 AI 助手。'],
-    ['user', '用户', '什么是 BPE？'],
-    ['assistant', '助手', 'BPE 是一种基于频次合并的分词算法。'],
+    ['system', '你是一个 AI 助手。'],
+    ['user', '什么是 BPE？'],
+    ['assistant', 'BPE 是一种基于频次合并的分词算法。'],
   ];
   function marker(key) {
     return token('<|' + key + '|>', key);
   }
-  const messageRows = [];
-  for (const [key, role, text] of messages) {
+  for (const [key, text] of messages) {
     const row = document.createElement('div');
-    row.className = 'ui-inline';
+    row.className = 'ui-sequence';
+    row.dataset.message = '';
     const message = document.createElement('p');
-    message.className = 'ui-grow';
     message.textContent = text;
-    const label = span('ui-caption', role);
-    const prefix = withId(marker(key), specialIds[key]);
-    const suffix = withId(marker('eot'), specialIds.eot);
-    messageRows.push({ label, prefix, suffix });
-    row.append(label, prefix, message, suffix);
+    row.append(marker(key), message, marker('eot'));
     byId('messages').append(row);
   }
-  bindSwitch('chat',
-    '每条消息以角色标记开头，以 <|eot|> 结尾。每个标记都有独立的 Token ID。',
-    '每条消息包含角色和正文。套用对话模板后，角色和消息边界也会进入输入序列。',
-    enabled => {
-      for (const { label, prefix, suffix } of messageRows) {
-        label.hidden = enabled;
-        prefix.hidden = suffix.hidden = !enabled;
-      }
-    }
-  );
 
   const symbol = byId('symbol');
   for (const key of Object.keys(specialIds)) {
@@ -219,7 +139,6 @@
     byId('ordinary').replaceChildren(...['<', '|', key, '|', '>'].map(text => token(text)));
     const chip = marker(key);
     const number = span('ui-caption', 'ID ' + specialIds[key]);
-    if (chip.dataset.tone) number.dataset.tone = chip.dataset.tone;
     byId('special').replaceChildren(chip, number);
   }
   symbol.value = 'eos';
