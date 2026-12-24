@@ -1,8 +1,6 @@
 /* 供独立 iframe 使用，文章外层样式由 embeds.css 管理。 */
 :root {
   color-scheme: light dark;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(128 128 128 / 35%) transparent;
   --surface: light-dark(#fff, #1c1c1c);
   --surface-muted: light-dark(#f6f6f6, #2a2a2a);
   --text: light-dark(#171717, #f5f5f5);
@@ -35,11 +33,6 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --fill: var(--accent);
 }
-
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgb(128 128 128 / 35%); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgb(128 128 128 / 55%); }
 
 /* 分类用浅底，条形与折线使用对应的实色。 */
 [data-tone=green]   { --fill: var(--accent); }
