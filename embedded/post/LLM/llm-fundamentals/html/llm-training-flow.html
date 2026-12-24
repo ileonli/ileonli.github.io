@@ -4,302 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>大模型构建流程</title>
-<style>
-  :root {
-    color-scheme: light dark;
-    --surface: #fff;
-    --surface-subtle: #f6f7f8;
-    --text: #202124;
-    --muted: #62666e;
-    --border: #e2e4e8;
-    --data: #087c77;
-    --train: #5656bd;
-    --use: #a45c18;
-    --radius: 12px;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --surface: #191a1d;
-      --surface-subtle: #222428;
-      --text: #f2f3f5;
-      --muted: #acb0ba;
-      --border: #383a40;
-      --data: #65d6c4;
-      --train: #b5b3ff;
-      --use: #f3c18e;
-    }
-  }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    color: var(--text);
-    background: transparent;
-    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC",
-      "Microsoft YaHei", system-ui, sans-serif;
-  }
-
-  .panel {
-    max-width: 1100px;
-    margin: auto;
-    padding: 24px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-
-  h1, h2, p { margin: 0; }
-
-  h1 { font-size: 18px; font-weight: 650; line-height: 1.4; }
-
-  .flow {
-    display: grid;
-    grid-template-columns: 2fr 3fr 1fr;
-    gap: 20px;
-    margin: 22px 0 24px;
-  }
-
-  .phase {
-    --accent: var(--train);
-    display: grid;
-    grid-template-rows: auto 1fr;
-    min-width: 0;
-  }
-
-  .phase[data-phase="data"] { --accent: var(--data); }
-  .phase[data-phase="use"] { --accent: var(--use); }
-
-  .phase-label {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    margin-bottom: 10px;
-    font-size: 12px;
-    font-weight: 650;
-    line-height: 1.5;
-    color: var(--accent);
-  }
-
-  .phase-label::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  .phase-label::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
-
-  .phase-steps {
-    display: grid;
-    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .step {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    gap: 6px;
-    min-width: 0;
-    min-height: 68px;
-    padding: 12px 13px;
-    color: var(--text);
-    font: inherit;
-    text-align: left;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    cursor: pointer;
-    transition: background 120ms ease, border-color 120ms ease;
-  }
-
-  .step:hover { border-color: var(--accent); }
-
-  .step[aria-selected="true"] {
-    background: color-mix(in srgb, var(--accent) 9%, var(--surface));
-    border-color: var(--accent);
-  }
-
-  .step:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-
-  .step-name {
-    font-size: 13px;
-    font-weight: 650;
-    line-height: 1.5;
-    white-space: nowrap;
-  }
-
-  .step-out {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.4;
-    white-space: nowrap;
-  }
-
-  .step:not(#tab-5)::after {
-    position: absolute;
-    right: -13px;
-    top: 50%;
-    width: 12px;
-    content: "›";
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1;
-    text-align: center;
-    transform: translateY(-50%);
-    pointer-events: none;
-  }
-
-  .phase:not(:last-child) .step:last-child::after {
-    right: -17px;
-    width: 14px;
-  }
-
-  .detail {
-    --accent: var(--data);
-    padding: 22px 0 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .detail[data-phase="train"] { --accent: var(--train); }
-  .detail[data-phase="use"] { --accent: var(--use); }
-
-  .detail-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-
-  .detail h2 {
-    font-size: 16px;
-    line-height: 1.5;
-    font-weight: 650;
-  }
-
-  .english { color: var(--muted); font-size: 12px; text-align: right; }
-
-  .desc { font-size: 14px; line-height: 1.75; }
-
-  .io {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
-    align-items: stretch;
-    gap: 12px;
-    margin: 18px 0;
-  }
-
-  .io-item {
-    padding: 12px 14px;
-    border-radius: 8px;
-    min-width: 0;
-    background: var(--surface-subtle);
-  }
-
-  .io-item.output {
-    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
-  }
-
-  .io-label {
-    display: block;
-    margin-bottom: 5px;
-    font-size: 11px;
-    font-weight: 650;
-    color: var(--muted);
-  }
-
-  .output .io-label { color: var(--accent); }
-  .io-value { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-  .io-arrow { align-self: center; text-align: center; color: var(--muted); }
-
-  .points {
-    padding-left: 20px;
-    margin: 0;
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.7;
-  }
-
-  .points li + li { margin-top: 8px; }
-  .points li::marker { color: var(--accent); font-weight: 700; }
-
-  @media (max-width: 680px) {
-    .panel { padding: 16px; }
-    .flow { grid-template-columns: 1fr; gap: 14px; margin: 18px 0 20px; }
-    .phase { grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto; gap: 10px; align-items: center; }
-    .phase-label { margin: 0; }
-    .phase-label::before { width: 4px; height: 4px; flex: none; }
-    .phase-label::after { display: none; }
-    .phase:not(:last-child) .step:last-child::after { display: none; }
-    .step { min-height: 60px; padding: 11px 12px; }
-  }
-
-  @media (max-width: 390px) {
-    .detail { padding-top: 18px; }
-    .detail-top { flex-wrap: wrap; gap: 3px 8px; }
-    .phase { grid-template-columns: 1fr; gap: 10px; }
-    .phase-steps { gap: 10px; }
-    .step { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px; }
-    .step-out { font-size: 11px; }
-    .step:not(#tab-5)::after { right: -9px; width: 8px; }
-    .io { gap: 8px; }
-    .io-item { padding: 10px; }
-  }
-
-  @media (max-width: 300px) {
-    .phase { grid-template-columns: 1fr; gap: 4px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .step { transition: none; }
-  }
-</style>
+<link rel=stylesheet href=/ui/embed.css>
 </head>
 <body>
-<main class="panel">
+<main class=ui-card>
   <h1>大模型构建流程</h1>
-
-  <div id="flow" class="flow" role="tablist" aria-label="从数据准备到部署与推理"></div>
-
-  <section id="detail" class="detail" role="tabpanel" tabindex="0" data-phase="data">
-    <div class="detail-top">
-      <h2 id="detail-name"></h2>
-      <span class="english" id="detail-en"></span>
-    </div>
-    <p class="desc" id="detail-desc"></p>
-    <div class="io">
-      <div class="io-item">
-        <span class="io-label">输入</span>
-        <p class="io-value" id="detail-input"></p>
+  <ol class=ui-workflow id=flow role=tablist aria-label=大模型构建流程></ol>
+  <section class=ui-detail id=detail role=tabpanel tabindex=0>
+    <header class=ui-inline data-between>
+      <div class=ui-inline>
+        <h2></h2>
+        <span class=ui-caption></span>
       </div>
-      <span class="io-arrow" aria-hidden="true">→</span>
-      <div class="io-item output">
-        <span class="io-label">输出</span>
-        <p class="io-value" id="detail-output"></p>
-      </div>
+      <span class=ui-badge></span>
+    </header>
+    <p></p>
+    <div class=ui-metrics>
+      <dl class=ui-kv><dt>输入</dt><dd data-input></dd></dl>
+      <dl class=ui-kv><dt>输出</dt><dd data-output></dd></dl>
     </div>
-    <ul class="points" id="detail-points"></ul>
+    <ul class=ui-note></ul>
   </section>
-
 </main>
 
-<script>
+<script type=module>
+  import { bindWorkflow } from "/ui/workflow.js";
+
   const stages = [
     {
-      name: "数据准备", en: "Data preparation", phase: "data", out: "训练语料",
+      name: "数据准备", en: "Data preparation", phase: "数据准备", out: "训练语料",
       desc: "收集网页、书籍、代码、论文等文本，经过清洗、去重、质量筛选与数据配比，构建用于训练的语料库。",
       input: "多来源的原始文本",
       output: "清洗后的训练语料",
@@ -309,7 +42,7 @@
       ]
     },
     {
-      name: "分词", en: "Tokenization", phase: "data", out: "Token ID",
+      name: "分词", en: "Tokenization", phase: "数据准备", out: "Token ID",
       desc: "将文本切分成 Token，再根据词表映射为整数编号（Token ID），供模型训练使用。",
       input: "训练语料",
       output: "分词器、词表与 Token ID 序列",
@@ -319,7 +52,7 @@
       ]
     },
     {
-      name: "结构设计", en: "Model architecture", phase: "train", out: "初始模型",
+      name: "结构设计", en: "Model architecture", phase: "模型训练", out: "初始模型",
       desc: "根据目标能力与计算资源，设计模型的网络结构与规模，并初始化模型参数，为预训练做好准备。",
       input: "目标能力、词表大小与计算资源",
       output: "网络结构与初始化的模型参数",
@@ -329,7 +62,7 @@
       ]
     },
     {
-      name: "预训练", en: "Pretraining", phase: "train", out: "基座模型",
+      name: "预训练", en: "Pretraining", phase: "模型训练", out: "基座模型",
       desc: "在大规模语料上训练模型，通过预测下一个 Token，逐步学习语言规律和语料中的知识。",
       input: "初始化的模型、Token ID 序列",
       output: "基座模型（Base Model）",
@@ -339,7 +72,7 @@
       ]
     },
     {
-      name: "后训练", en: "Post-training", phase: "train", out: "后训练模型",
+      name: "后训练", en: "Post-training", phase: "模型训练", out: "后训练模型",
       desc: "在预训练模型的基础上继续训练，进一步提升模型理解用户意图、遵循指令和回答问题的能力。",
       input: "基座模型、后训练数据与反馈信号",
       output: "进一步适配用户任务的模型",
@@ -349,7 +82,7 @@
       ]
     },
     {
-      name: "部署与推理", en: "Deployment and inference", phase: "use", out: "回答文本",
+      name: "部署与推理", en: "Deployment and inference", phase: "部署与推理", out: "回答文本",
       desc: "将训练好的模型部署到推理服务中。服务接收用户输入，将其编码为 Token ID，调用模型生成后续 Token，再解码为回答文本。",
       input: "训练好的模型、用户输入",
       output: "面向用户的回答文本",
@@ -360,87 +93,7 @@
     }
   ];
 
-  const groups = [
-    { phase: "data", label: "数据准备" },
-    { phase: "train", label: "模型训练" },
-    { phase: "use", label: "部署与推理" }
-  ];
-
-  const $ = id => document.getElementById(id);
-  const flow = $("flow");
-  const detail = $("detail");
-  const tabs = [];
-
-  function element(tag, className, value) {
-    const node = document.createElement(tag);
-    node.className = className;
-    if (value !== undefined) node.textContent = value;
-    return node;
-  }
-
-  for (const group of groups) {
-    const section = element("div", "phase");
-    section.dataset.phase = group.phase;
-    section.setAttribute("role", "presentation");
-
-    const label = element("div", "phase-label", group.label);
-    label.setAttribute("aria-hidden", "true");
-    const steps = element("div", "phase-steps");
-    steps.setAttribute("role", "presentation");
-    const members = stages.filter(stage => stage.phase === group.phase);
-    steps.style.setProperty("--count", members.length);
-
-    for (const stage of members) {
-      const index = tabs.length;
-      const button = element("button", "step");
-      button.type = "button";
-      button.id = "tab-" + index;
-      button.setAttribute("role", "tab");
-      button.setAttribute("aria-controls", "detail");
-      button.setAttribute("aria-label", stage.name + "，输出：" + stage.out);
-
-      button.append(element("span", "step-name", stage.name),
-        element("span", "step-out", stage.out));
-      button.addEventListener("click", () => select(index));
-      button.addEventListener("keydown", event => {
-        const direction = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-        let next;
-        if (event.key in direction) next = (index + direction[event.key] + stages.length) % stages.length;
-        else if (event.key === "Home") next = 0;
-        else if (event.key === "End") next = stages.length - 1;
-        else return;
-        event.preventDefault();
-        select(next);
-        tabs[next].focus();
-      });
-
-      tabs.push(button);
-      steps.append(button);
-    }
-
-    section.append(label, steps);
-    flow.append(section);
-  }
-
-  function select(index) {
-    const stage = stages[index];
-    tabs.forEach((tab, i) => {
-      tab.setAttribute("aria-selected", String(i === index));
-      tab.tabIndex = i === index ? 0 : -1;
-    });
-    detail.dataset.phase = stage.phase;
-    detail.setAttribute("aria-labelledby", tabs[index].id);
-    $("detail-name").textContent = stage.name;
-    $("detail-en").textContent = stage.en;
-    $("detail-desc").textContent = stage.desc;
-    $("detail-input").textContent = stage.input;
-    $("detail-output").textContent = stage.output;
-    $("detail-points").replaceChildren(
-      ...stage.points.map(point => element("li", "", point))
-    );
-  }
-
-  select(0);
+  bindWorkflow(document.getElementById("flow"), document.getElementById("detail"), stages);
 </script>
 </body>
 </html>

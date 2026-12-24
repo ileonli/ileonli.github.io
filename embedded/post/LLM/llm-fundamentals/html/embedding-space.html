@@ -4,140 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>词向量空间</title>
-<style>
-  :root {
-    color-scheme: light dark;
-    --surface: #ffffff;
-    --text: #18181b;
-    --muted: #71717a;
-    --border: rgba(24, 24, 27, 0.10);
-    --grid: rgba(24, 24, 27, 0.08);
-    --cat-green: 150 75%;
-    --cat-cyan: 200 80%;
-    --cat-bg-l: 95%;
-    --cat-solid-l: 56%;
-    --radius-card: 12px;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --surface: #171717;
-      --text: #fafafa;
-      --muted: #a1a1aa;
-      --border: rgba(250, 250, 250, 0.12);
-      --grid: rgba(250, 250, 250, 0.10);
-      --cat-bg-l: 22%;
-      --cat-solid-l: 62%;
-    }
-  }
-
-  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-  body, p { margin: 0; }
-  body {
-    padding: 0;
-    background: transparent;
-    color: var(--text);
-    font: 400 14px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC",
-      "Microsoft YaHei", system-ui, sans-serif;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
-
-  .panel {
-    display: grid;
-    gap: 12px;
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-  }
-
-  svg { display: block; width: 100%; height: auto; }
-
-  .grid-line { stroke: var(--grid); stroke-width: 1; }
-  .axis { stroke: var(--muted); stroke-width: 1; }
-  .axis-text { fill: var(--muted); font-size: 12px; text-anchor: middle; }
-
-  .group-ellipse {
-    fill: hsl(var(--cat) var(--cat-bg-l));
-    stroke: hsl(var(--cat) var(--cat-solid-l));
-    stroke-width: 1.5;
-    stroke-dasharray: 6 5;
-  }
-  .dot { fill: hsl(var(--cat) var(--cat-solid-l)); }
-  .label { fill: var(--text); font-size: 13px; font-weight: 500; }
-
-  .caption { font-size: 12px; line-height: 18px; color: var(--muted); }
-
-  @media (max-width: 640px) {
-    .panel { padding: 16px; gap: 10px; }
-  }
-</style>
+<link rel=stylesheet href=/ui/embed.css>
 </head>
 <body>
-<main class="panel">
-  <svg viewBox="0 0 640 410" role="img" aria-label="二维词向量空间：苹果、香蕉、西瓜聚为一组，汽车、卡车、公交车聚为一组">
-    <g id="grid"></g>
+<main class=ui-card>
+  <div class=ui-stack data-tight>
+    <div class=ui-inline>
+      <span class="ui-axis ui-caption">维度 2</span>
+      <svg class=ui-diagram data-plot role="img" aria-label="二维词向量空间：苹果、香蕉、西瓜聚为一组，汽车、卡车、公交车聚为一组">
+        <g class=grid>
+          <line x1="1%" x2="99%" y1="2%" y2="2%"/>
+          <line x1="1%" x2="99%" y1="21%" y2="21%"/>
+          <line x1="1%" x2="99%" y1="40%" y2="40%"/>
+          <line x1="1%" x2="99%" y1="59%" y2="59%"/>
+          <line x1="1%" x2="99%" y1="78%" y2="78%"/>
+          <line x1="20%" x2="20%" y1="2%" y2="97%"/>
+          <line x1="40%" x2="40%" y1="2%" y2="97%"/>
+          <line x1="60%" x2="60%" y1="2%" y2="97%"/>
+          <line x1="80%" x2="80%" y1="2%" y2="97%"/>
+          <line x1="99%" x2="99%" y1="2%" y2="97%"/>
+        </g>
+        <line class=axis x1="1%" x2="1%" y1="2%" y2="97%"/>
+        <line class=axis x1="1%" x2="99%" y1="97%" y2="97%"/>
 
-    <line class="axis" x1="60" y1="20" x2="60" y2="350"/>
-    <line class="axis" x1="60" y1="350" x2="600" y2="350"/>
+        <g data-tone=green>
+          <ellipse cx="26%" cy="30%" rx="23%" ry="25%"/>
+          <circle cx="15%" cy="19%" r="4"/>
+          <text class=label x="15%" y="19%" dx="8">苹果</text>
+          <circle cx="27%" cy="30%" r="4"/>
+          <text class=label x="27%" y="30%" dx="8">香蕉</text>
+          <circle cx="18%" cy="42%" r="4"/>
+          <text class=label x="18%" y="42%" dx="8">西瓜</text>
+        </g>
 
-    <g style="--cat: var(--cat-green)">
-      <ellipse class="group-ellipse" cx="185" cy="145" rx="130" ry="95"/>
-      <circle class="dot" cx="130" cy="110" r="6"/>
-      <text class="label" x="146" y="115">苹果</text>
-      <circle class="dot" cx="205" cy="138" r="6"/>
-      <text class="label" x="221" y="143">香蕉</text>
-      <circle class="dot" cx="150" cy="190" r="6"/>
-      <text class="label" x="166" y="195">西瓜</text>
-    </g>
-
-    <g style="--cat: var(--cat-cyan)">
-      <ellipse class="group-ellipse" cx="455" cy="275" rx="130" ry="70"/>
-      <circle class="dot" cx="405" cy="250" r="6"/>
-      <text class="label" x="421" y="255">汽车</text>
-      <circle class="dot" cx="480" cy="290" r="6"/>
-      <text class="label" x="496" y="295">卡车</text>
-      <circle class="dot" cx="390" cy="318" r="6"/>
-      <text class="label" x="406" y="323">公交车</text>
-    </g>
-
-    <text class="axis-text" x="330" y="388">维度 1</text>
-    <text class="axis-text" x="24" y="185" transform="rotate(-90 24 185)">维度 2</text>
-  </svg>
-
-  <p class="caption">二维词向量空间示意：语义相近的词可能具有相近的向量。</p>
+        <g data-tone=cyan>
+          <ellipse cx="73%" cy="71%" rx="24%" ry="24%"/>
+          <circle cx="62%" cy="60%" r="4"/>
+          <text class=label x="62%" y="60%" dx="8">汽车</text>
+          <circle cx="77%" cy="71%" r="4"/>
+          <text class=label x="77%" y="71%" dx="8">卡车</text>
+          <circle cx="60%" cy="82%" r="4"/>
+          <text class=label x="60%" y="82%" dx="8">公交车</text>
+        </g>
+      </svg>
+    </div>
+    <span class="ui-caption ui-center">维度 1</span>
+  </div>
+  <p class="ui-note ui-center">二维词向量空间示意：语义相近的词可能具有相近的向量。</p>
 </main>
-<script>
-  const grid = document.getElementById("grid");
-  const SVG_NS = "http://www.w3.org/2000/svg";
-  const LEFT = 60;
-  const RIGHT = 600;
-  const TOP = 20;
-  const BOTTOM = 350;
-
-  for (let i = 0; i <= 5; i++) {
-    const x = LEFT + (i / 5) * (RIGHT - LEFT);
-    const y = TOP + (i / 5) * (BOTTOM - TOP);
-
-    const vLine = document.createElementNS(SVG_NS, "line");
-    vLine.setAttribute("class", "grid-line");
-    vLine.setAttribute("x1", x);
-    vLine.setAttribute("y1", TOP);
-    vLine.setAttribute("x2", x);
-    vLine.setAttribute("y2", BOTTOM);
-    grid.appendChild(vLine);
-
-    const hLine = document.createElementNS(SVG_NS, "line");
-    hLine.setAttribute("class", "grid-line");
-    hLine.setAttribute("x1", LEFT);
-    hLine.setAttribute("y1", y);
-    hLine.setAttribute("x2", RIGHT);
-    hLine.setAttribute("y2", y);
-    grid.appendChild(hLine);
-  }
-</script>
 </body>
 </html>

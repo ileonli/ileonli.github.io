@@ -4,364 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>特殊 Token 示例</title>
-<style>
-  :root {
-    color-scheme: light dark;
-    --surface: #fff;
-    --soft: #f4f4f5;
-    --ink: #18181b;
-    --muted: #66666f;
-    --line: #e4e4e7;
-    --track: #a1a1aa;
-    --knob: #fff;
-    --focus: #2563eb;
-    --tok-0: 355 75%;
-    --tok-1: 200 80%;
-    --tok-2: 150 70%;
-    --tok-3: 25 85%;
-    --tok-4: 330 70%;
-    --tok-5: 265 70%;
-    --text-l: 38%;
-    --bg-l: 95%;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --surface: #1d1e20;
-      --soft: #292a2d;
-      --ink: #fafafa;
-      --muted: #b1b1bb;
-      --line: #3c3d42;
-      --track: #71717a;
-      --knob: #18181b;
-      --focus: #93c5fd;
-      --text-l: 74%;
-      --bg-l: 22%;
-    }
-  }
-
-  *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-  body, h2, p { margin: 0; }
-  body {
-    padding: 0;
-    background: transparent;
-    color: var(--ink);
-    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC",
-      "Microsoft YaHei", system-ui, sans-serif;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
-  button, input, select { font: inherit; color: inherit; cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  [hidden] { display: none !important; }
-  h2 { font-size: 16px; font-weight: 600; line-height: 24px; }
-
-  main, section { display: grid; gap: 16px; }
-  main {
-    padding: 20px;
-    gap: 20px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--surface);
-  }
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    padding: 4px;
-    background: var(--soft);
-    border-radius: 12px;
-  }
-  .tabs button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 8px 10px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
-    background: transparent;
-    color: var(--muted);
-    border: 1px solid transparent;
-    border-radius: 8px;
-  }
-  .tabs button:hover { color: var(--ink); }
-  .tabs [aria-selected=true] {
-    background: var(--surface);
-    border-color: var(--line);
-    color: var(--ink);
-  }
-  svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.75;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  header, .summary, .compare {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px 12px;
-  }
-  label, select { font-size: 13px; font-weight: 500; }
-  label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    min-height: 28px;
-  }
-  input[role=switch] {
-    appearance: none;
-    margin: 0;
-    background: var(--track);
-    border-radius: 999px;
-    width: 34px;
-    height: 20px;
-    padding: 3px;
-  }
-  input[role=switch]::before {
-    content: "";
-    display: block;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--knob);
-  }
-  input:checked { background: var(--ink); }
-  input:checked::before { transform: translateX(14px); }
-  select {
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface);
-    font-family: var(--mono);
-    padding: 6px 8px;
-  }
-
-  .card {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 0 16px;
-  }
-  .card > * { padding: 16px 0; }
-  .card > * + * { border-top: 1px solid var(--line); }
-  .card .summary { padding: 12px 0; }
-  .source, .row {
-    display: grid;
-    grid-template-columns: 68px minmax(0, 1fr);
-    gap: 12px;
-    align-items: center;
-  }
-  .source { flex: 1; }
-  .caption, .count, .id {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 18px;
-  }
-  .count {
-    padding: 2px 8px;
-    background: var(--soft);
-    border-radius: 999px;
-    white-space: nowrap;
-    font-weight: 500;
-  }
-  .sequence, .columns {
-    display: grid;
-    align-items: center;
-    gap: 8px;
-    text-align: center;
-  }
-  .sequence { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pair { display: grid; gap: 6px; align-items: center; }
-  .id { font-family: var(--mono); font-weight: 500; }
-  .token {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 32px;
-    padding: 4px 8px;
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 500;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    color: hsl(var(--cat) var(--text-l));
-    background: hsl(var(--cat) var(--bg-l));
-  }
-  .special { font: 500 13px/20px var(--mono); }
-  .end { color: var(--ink); background: var(--soft); border-color: var(--line); }
-  .pad { border: 1px dashed currentColor; }
-  .off .pad { border-color: transparent; }
-  .off .boundary { visibility: hidden; }
-  .off .mask { display: none; }
-  .labels { display: grid; gap: 6px; }
-  .labels span:first-child { line-height: 32px; }
-  .note { line-height: 1.65; }
-  .message {
-    display: grid;
-    grid-template-columns: 132px minmax(0, 1fr) 80px;
-    gap: 12px;
-    align-items: center;
-  }
-  .message .pair { text-align: center; }
-  .message .token { padding: 2px 6px; min-height: 26px; }
-  .off .message { grid-template-columns: 68px minmax(0, 1fr); }
-  .off .message .pair, section:not(.off) .role { display: none; }
-  .compare { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; }
-  .pieces { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-  .pieces .token { font: 500 13px/20px var(--mono); min-width: 32px; }
-  .pieces .id { margin-left: 6px; }
-  .formula {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    text-align: center;
-    gap: 4px;
-  }
-  .formula b { display: block; color: var(--ink); font: 500 14px/22px var(--mono); }
-
-  @media (max-width: 600px) {
-    main { padding: 16px; }
-    .tabs { gap: 0; }
-    .tabs button { padding: 8px 0; }
-    .tabs svg { display: none; }
-    .card { padding: 0 12px; }
-    .source { display: flex; flex-wrap: wrap; gap: 4px 8px; }
-    .row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-    .sequence { grid-template-columns: 1fr 0.85fr 1fr 1.6fr 1fr; gap: 4px; }
-    .token { padding-inline: 2px; font-size: 13px; }
-    .labels { display: none; }
-    .message, .off .message { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .message .pair { display: flex; align-items: center; gap: 8px; }
-    .compare { grid-template-columns: minmax(0, 1fr) auto; }
-    .pieces { grid-column: 1 / -1; grid-row: 2; }
-  }
-</style>
+<link rel=stylesheet href=/ui/embed.css>
 </head>
 <body>
-<main>
-  <div class="tabs" role="tablist" aria-label="特殊 Token 示例">
-    <button id="tab-boundary" role="tab" aria-controls="boundary" aria-selected="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v16h4M16 4h4v16h-4M9 12h6"/></svg>
-      序列边界
-    </button>
-    <button id="tab-pad" role="tab" aria-controls="pad" aria-selected="false" tabindex="-1">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 12h18M12 3v18"/></svg>
-      填充掩码
-    </button>
-    <button id="tab-chat" role="tab" aria-controls="chat" aria-selected="false" tabindex="-1">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18l-5 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H8Z M8 9h8M8 13h5"/></svg>
-      对话模板
-    </button>
-    <button id="tab-vocab" role="tab" aria-controls="vocab" aria-selected="false" tabindex="-1">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></svg>
-      词表编码
-    </button>
+<main class=ui-card>
+  <div class=ui-tabs role="tablist" aria-label="特殊 Token 示例">
+    <button id="tab-boundary" role="tab" aria-controls="boundary" aria-selected="true">序列边界</button>
+    <button id="tab-pad" role="tab" aria-controls="pad" aria-selected="false" tabindex="-1">填充掩码</button>
+    <button id="tab-chat" role="tab" aria-controls="chat" aria-selected="false" tabindex="-1">对话模板</button>
+    <button id="tab-vocab" role="tab" aria-controls="vocab" aria-selected="false" tabindex="-1">词表编码</button>
   </div>
 
-  <section id="boundary" role="tabpanel" aria-labelledby="tab-boundary">
-    <header>
+  <section class=ui-stack id="boundary" role="tabpanel" aria-labelledby="tab-boundary">
+    <header class=ui-inline data-between>
       <h2>如何标记序列的起止？</h2>
-      <label>添加边界<input type="checkbox" role="switch" checked></label>
+      <fieldset class=ui-checklist><label><input type=checkbox checked>添加边界</label></fieldset>
     </header>
-    <div class="card">
-      <div class="summary">
-        <div class="source"><span class="caption">原始文本</span>我喜欢人工智能</div>
-        <span class="count" id="length"></span>
+    <div class=ui-stack>
+      <div class=ui-inline data-between>
+        <div class=ui-inline><span class=ui-caption>原始文本</span>我喜欢人工智能</div>
+        <span class=ui-badge id="length"></span>
       </div>
-      <div class="row">
-        <div class="labels caption" aria-hidden="true"><span>Token</span><span>Token ID</span></div>
-        <div class="sequence" id="tokens"></div>
+      <div class=ui-stack data-tight>
+        <span class=ui-caption>Token 与对应的 Token ID</span>
+        <div class=ui-sequence id=tokens></div>
       </div>
     </div>
-    <p class="note" aria-live="polite"></p>
+    <p class=ui-note aria-live="polite"></p>
   </section>
 
-  <section id="pad" role="tabpanel" aria-labelledby="tab-pad" hidden>
-    <header>
+  <section class=ui-stack id="pad" role="tabpanel" aria-labelledby="tab-pad" hidden>
+    <header class=ui-inline data-between>
       <h2>补齐后，哪些位置需要忽略？</h2>
-      <label>显示掩码<input type="checkbox" role="switch" checked></label>
+      <fieldset class=ui-checklist><label><input type=checkbox checked>显示掩码</label></fieldset>
     </header>
-    <div class="card" id="batch"></div>
-    <p class="note" aria-live="polite"></p>
+    <div class=ui-stack id="batch"></div>
+    <p class=ui-note aria-live="polite"></p>
   </section>
 
-  <section id="chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
-    <header>
+  <section class=ui-stack id="chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+    <header class=ui-inline data-between>
       <h2>模型如何区分消息角色？</h2>
-      <label>套用模板<input type="checkbox" role="switch" checked></label>
+      <fieldset class=ui-checklist><label><input type=checkbox checked>套用模板</label></fieldset>
     </header>
-    <div class="card" id="messages"></div>
-    <p class="note" aria-live="polite"></p>
+    <div class=ui-stack id="messages"></div>
+    <p class=ui-note aria-live="polite"></p>
   </section>
 
-  <section id="vocab" role="tabpanel" aria-labelledby="tab-vocab" hidden>
-    <header>
+  <section class=ui-stack id="vocab" role="tabpanel" aria-labelledby="tab-vocab" hidden>
+    <header class=ui-inline data-between>
       <h2>同一串字符如何编码？</h2>
-      <select id="symbol" aria-label="选择特殊 Token"></select>
+      <select class="ui-input ui-mono" id="symbol" aria-label="选择特殊 Token"></select>
     </header>
-    <div class="card" aria-live="polite">
-      <div class="compare">
-        <span>普通文本</span>
-        <div class="pieces" id="ordinary"></div>
-        <span class="count">5 个 Token</span>
+    <div class=ui-stack aria-live="polite">
+      <div class=ui-stack data-tight>
+        <div class=ui-inline data-between>
+          <span>普通文本</span>
+          <span class=ui-badge>5 个 Token</span>
+        </div>
+        <div class="ui-inline ui-mono" id=ordinary></div>
       </div>
-      <div class="compare">
-        <span>特殊 Token</span>
-        <div class="pieces" id="special"></div>
-        <span class="count">1 个 Token</span>
+      <div class=ui-stack data-tight>
+        <div class=ui-inline data-between>
+          <span>特殊 Token</span>
+          <span class=ui-badge>1 个 Token</span>
+        </div>
+        <div class="ui-inline ui-mono" id=special></div>
       </div>
     </div>
-    <div class="formula caption">
-      <span>普通 Token<b>32,000</b></span>+
-      <span>特殊 Token<b>7</b></span>=
-      <span>词表大小<b>32,007</b></span>
+    <div class="ui-detail ui-metrics" data-columns=3 aria-label=词表构成>
+      <dl class=ui-kv><dt>普通 Token</dt><dd>32,000</dd></dl>
+      <dl class=ui-kv><dt>特殊 Token</dt><dd>7</dd></dl>
+      <dl class=ui-kv><dt>词表大小</dt><dd>32,007</dd></dl>
     </div>
   </section>
 </main>
-<script>
+
+<script type=module>
+  import { bindTabs } from "/ui/tabs.js";
+  import { tokenTone } from "/ui/tokens.js";
+
   const byId = id => document.getElementById(id);
-  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-
-  function selectTab(active) {
-    for (const tab of tabs) {
-      const selected = tab === active;
-      tab.setAttribute('aria-selected', String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-      byId(tab.getAttribute('aria-controls')).hidden = !selected;
+  bindTabs(document.querySelector(".ui-tabs"), tab => {
+    for (const panel of document.querySelectorAll("[role=tabpanel]")) {
+      panel.hidden = panel.id !== tab.getAttribute("aria-controls");
     }
-  }
-
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectTab(tab));
-    tab.addEventListener('keydown', event => {
-      const next = {
-        ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        ArrowRight: (index + 1) % tabs.length,
-        Home: 0,
-        End: tabs.length - 1,
-      }[event.key];
-      if (next == null) return;
-      event.preventDefault();
-      selectTab(tabs[next]);
-      tabs[next].focus();
-    });
   });
 
   function bindSwitch(id, on, off, update) {
     const panel = byId(id);
     const input = panel.querySelector('input');
     function render() {
-      panel.classList.toggle('off', !input.checked);
-      panel.querySelector('.note').textContent = input.checked ? on : off;
-      if (update) update(input.checked);
+      panel.querySelector('.ui-note').textContent = input.checked ? on : off;
+      update(input.checked);
     }
     input.addEventListener('change', render);
     render();
@@ -380,25 +115,19 @@
   };
 
   function token(text, key) {
-    const chip = span('token', text);
-    if (key) chip.classList.add('special');
-    if (key === 'eos' || key === 'eot') {
-      chip.classList.add('end');
-    } else {
-      // 同一个特殊标记的简称和完整形式共用颜色。
-      let hash = 2166136261;
-      for (const char of key ? '<|' + key + '|>' : text) {
-        hash = Math.imul(hash ^ char.codePointAt(0), 16777619) >>> 0;
-      }
-      const color = (hash ^ (hash >>> 25)) >>> 0;
-      chip.style.setProperty('--cat', 'var(--tok-' + (color % 6) + ')');
+    const chip = span('ui-badge', text);
+    chip.dataset.token = '';
+    if (key) chip.classList.add('ui-mono');
+    if (key !== 'eos' && key !== 'eot') {
+      chip.dataset.tone = tokenTone(key || text);
     }
     return chip;
   }
 
   function withId(chip, id) {
-    const pair = span('pair');
-    const number = span('id', id);
+    const pair = span('ui-pair');
+    const number = span('ui-caption', id);
+    if (chip.dataset.tone) number.dataset.tone = chip.dataset.tone;
     number.setAttribute('aria-label', 'Token ID ' + id);
     pair.append(chip, number);
     return pair;
@@ -407,36 +136,45 @@
   const content = [['我', 1024], ['喜欢', 2356], ['人工智能', 7891]];
   const start = withId(token('BOS', 'bos'), specialIds.bos);
   const end = withId(token('EOS', 'eos'), specialIds.eos);
-  start.classList.add('boundary');
-  end.classList.add('boundary');
   byId('tokens').append(start, ...content.map(([text, id]) => withId(token(text), id)), end);
   bindSwitch('boundary',
     'BOS 标记序列开始，EOS 标记序列结束。中间 3 个 Token 的 ID 保持不变。',
     '分词后得到 3 个内容 Token，序列中还没有起止标记。',
     enabled => {
+      start.hidden = end.hidden = !enabled;
       byId('length').textContent = (content.length + (enabled ? 2 : 0)) + ' 个 Token';
     }
   );
 
   const sequences = [['我', '喜欢', '苹果'], ['今天天气', '很好'], ['早上好']];
   const width = Math.max(...sequences.map(row => row.length));
+  const masks = [];
   sequences.forEach((words, index) => {
-    const row = span('row');
-    const columns = span('columns');
+    const row = span('ui-stack');
+    row.dataset.tight = '';
+    const columns = span('ui-inline');
+    columns.dataset.even = '';
     for (let i = 0; i < width; i++) {
       const padding = i >= words.length;
-      const cell = span('pair');
+      const cell = span('ui-pair');
       const chip = padding ? token('PAD', 'pad') : token(words[i]);
-      if (padding) chip.classList.add('pad');
-      cell.append(chip, span('id mask', padding ? '0' : '1'));
+      const mask = span('ui-caption', padding ? '0' : '1');
+      masks.push({ mask, chip, padding });
+      cell.append(chip, mask);
       columns.append(cell);
     }
-    row.append(span('caption', '序列 ' + (index + 1)), columns);
+    row.append(span('ui-caption', '序列 ' + (index + 1)), columns);
     byId('batch').append(row);
   });
   bindSwitch('pad',
     '每个 Token 下方是对应的注意力掩码（Attention Mask）。1 表示保留，0 表示屏蔽填充位置。',
-    '用 PAD 把每条序列补到 3 个位置。如果不加掩码，模型仍可能关注填充位置。'
+    '用 PAD 把每条序列补到 3 个位置。如果不加掩码，模型仍可能关注填充位置。',
+    enabled => {
+      for (const { mask, chip, padding } of masks) {
+        mask.hidden = !enabled;
+        chip.toggleAttribute('data-masked', padding && enabled);
+      }
+    }
   );
 
   const messages = [
@@ -447,18 +185,29 @@
   function marker(key) {
     return token('<|' + key + '|>', key);
   }
+  const messageRows = [];
   for (const [key, role, text] of messages) {
     const row = document.createElement('div');
-    row.className = 'message';
+    row.className = 'ui-inline';
     const message = document.createElement('p');
+    message.className = 'ui-grow';
     message.textContent = text;
-    row.append(span('role caption', role), withId(marker(key), specialIds[key]),
-      message, withId(marker('eot'), specialIds.eot));
+    const label = span('ui-caption', role);
+    const prefix = withId(marker(key), specialIds[key]);
+    const suffix = withId(marker('eot'), specialIds.eot);
+    messageRows.push({ label, prefix, suffix });
+    row.append(label, prefix, message, suffix);
     byId('messages').append(row);
   }
   bindSwitch('chat',
     '每条消息以角色标记开头，以 <|eot|> 结尾。每个标记都有独立的 Token ID。',
-    '每条消息包含角色和正文。套用对话模板后，角色和消息边界也会进入输入序列。'
+    '每条消息包含角色和正文。套用对话模板后，角色和消息边界也会进入输入序列。',
+    enabled => {
+      for (const { label, prefix, suffix } of messageRows) {
+        label.hidden = enabled;
+        prefix.hidden = suffix.hidden = !enabled;
+      }
+    }
   );
 
   const symbol = byId('symbol');
@@ -468,7 +217,10 @@
   function renderEncoding() {
     const key = symbol.value;
     byId('ordinary').replaceChildren(...['<', '|', key, '|', '>'].map(text => token(text)));
-    byId('special').replaceChildren(marker(key), span('id', 'ID ' + specialIds[key]));
+    const chip = marker(key);
+    const number = span('ui-caption', 'ID ' + specialIds[key]);
+    if (chip.dataset.tone) number.dataset.tone = chip.dataset.tone;
+    byId('special').replaceChildren(chip, number);
   }
   symbol.value = 'eos';
   symbol.addEventListener('change', renderEncoding);

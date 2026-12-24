@@ -4,68 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>因果掩码</title>
-<style>
-:root {
-  color-scheme: light dark;
-  --bg:#fff; --ink:#20262e; --muted:#687482; --line:#e2e7ec;
-  --panel:#f2f4f6; --green:#177744; --blocked:#8a96a3;
-  --active:#daf1e4; --blocked-bg:#f2f4f7;
-}
-@media(prefers-color-scheme:dark) {
-  :root { --bg:#151719; --ink:#e8ebef; --muted:#9ca7b2; --line:#343a41;
-    --panel:#22262b; --green:#87dcab; --blocked:#84909d; --active:#1b412d; --blocked-bg:#24282e; }
-}
-*{box-sizing:border-box}
-body{margin:0;background:transparent;color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-.demo{width:100%;padding:20px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
-h1{font-size:16px;line-height:24px;margin:0 0 12px;font-weight:600}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--panel);border-radius:11px;padding:4px}
-.tabs button{background:transparent;color:var(--muted);border:1px solid transparent;padding:9px 3px;font:inherit;font-size:13px;font-weight:550;cursor:pointer;border-radius:8px;white-space:nowrap}
-.tabs button[aria-selected=true]{background:var(--bg);border-color:var(--line);color:var(--ink);box-shadow:0 1px 3px #00000010}
-button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.axis-top{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 3px;padding-left:66px}
-.matrix-wrap{display:flex;align-items:center;gap:6px}
-.axis-left{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--muted);white-space:nowrap}
-table{width:100%;table-layout:fixed;border-spacing:4px}
-th{font-size:12px;font-weight:500;color:var(--muted);text-align:center;white-space:nowrap}
-th:first-child{width:43px;text-align:right;padding-right:5px}
-td{height:clamp(40px,11vw,65px);background:var(--active);color:var(--green);border-radius:6px;text-align:center;font-weight:600;font-size:clamp(16px,4vw,22px);font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
-td.blocked{background:var(--blocked-bg);color:var(--blocked);font-weight:500}
-td.weight{background:color-mix(in srgb,var(--green) var(--heat),var(--bg));color:var(--ink)}
-.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin:10px 0 0;color:var(--muted);font-size:12px}
-.legend span{display:flex;align-items:center;gap:6px}
-.swatch{display:inline-block;height:12px;width:12px;background:var(--active);border:1px solid color-mix(in srgb,var(--green) 30%,transparent);border-radius:3px}
-.swatch.blocked{background:var(--blocked-bg);border-color:var(--line)}
-@media(max-width:400px){.demo{padding:16px}.axis-top{margin-top:12px}.matrix-wrap{gap:0}table{border-spacing:3px}.axis-left{font-size:11px}th:first-child{width:36px}th{font-size:11px}.tabs button{font-size:12px}}
-@media(prefers-reduced-motion:reduce){td{transition:none}}
-</style>
+<link rel=stylesheet href=/ui/embed.css>
 </head>
 <body>
-<main class="demo">
+<main class=ui-card>
 <h1>因果掩码（Causal Mask）</h1>
-<div class="tabs" role="tablist" aria-label="注意力计算步骤">
+<div class=ui-tabs role="tablist" aria-label="注意力计算步骤">
   <button type="button" role="tab" id="tab-raw" aria-controls="panel" aria-selected="false" tabindex="-1" data-stage="raw">原始分数</button>
   <button type="button" role="tab" id="tab-mask" aria-controls="panel" aria-selected="true" tabindex="0" data-stage="mask">添加掩码</button>
   <button type="button" role="tab" id="tab-softmax" aria-controls="panel" aria-selected="false" tabindex="-1" data-stage="softmax">Softmax</button>
 </div>
-<section id="panel" role="tabpanel" aria-labelledby="tab-mask">
-<div class="axis-top">Key（被关注的 Token）</div>
-<div class="matrix-wrap">
-<div class="axis-left">Query（当前 Token）</div>
-<table aria-label="注意力矩阵">
-<thead><tr><th scope="col"></th><th scope="col">我</th><th scope="col">喜欢</th><th scope="col">人工</th><th scope="col">智能</th></tr></thead>
-<tbody id="matrix"></tbody>
-</table>
-</div>
-<div class="legend" id="legend"><span><i class="swatch"></i>允许关注</span><span><i class="swatch blocked"></i>禁止关注</span></div>
+<section class=ui-stack data-tone=green id=panel role=tabpanel tabindex=0 aria-labelledby=tab-mask>
+  <div class=ui-inline>
+    <span class="ui-caption ui-axis">Query（当前 Token）</span>
+    <table class=ui-heatmap data-axes aria-label=注意力矩阵>
+      <caption class=ui-caption>Key（被关注的 Token）</caption>
+      <thead><tr><th></th><th scope=col>我</th><th scope=col>喜欢</th><th scope=col>人工</th><th scope=col>智能</th></tr></thead>
+      <tbody id=matrix></tbody>
+    </table>
+  </div>
+  <div class="ui-legend ui-caption" id=legend>
+    <span data-swatch>允许关注</span>
+    <span data-swatch data-blocked>禁止关注</span>
+  </div>
 </section>
 </main>
-<script>
-(() => {
-  "use strict";
+<script type=module>
+  import { setHeat } from "/ui/charts.js";
+  import { bindTabs } from "/ui/tabs.js";
+
   const tokens = ["我", "喜欢", "人工", "智能"];
   const scores = [[1,2,3,4],[2,3,1,2],[1,3,2,1],[2,1,2,3]];
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
   const body = document.getElementById("matrix");
   function weights(row, index) {
     const allowed = row.slice(0,index+1);
@@ -75,11 +44,6 @@ td.weight{background:color-mix(in srgb,var(--green) var(--heat),var(--bg));color
     return row.map((_,j)=>j<=index?exp[j]/sum:0);
   }
   function render(stage) {
-    tabs.forEach(tab=>{
-      const selected = tab.dataset.stage===stage;
-      tab.setAttribute("aria-selected",String(selected));
-      tab.tabIndex=selected?0:-1;
-    });
     document.getElementById("panel").setAttribute("aria-labelledby","tab-"+stage);
     body.replaceChildren();
     scores.forEach((row,i)=>{
@@ -90,33 +54,19 @@ td.weight{background:color-mix(in srgb,var(--green) var(--heat),var(--bg));color
       row.forEach((v,j)=>{
         const td=document.createElement("td");
         const blocked=stage!=="raw"&&j>i;
-        td.classList.toggle("blocked",blocked);
-        td.classList.toggle("weight",stage==="softmax"&&!blocked);
-        td.style.setProperty("--heat",Math.round(10+w[j]*46)+"%");
+        td.toggleAttribute("data-blocked", blocked);
+        if (stage === "softmax" && !blocked) {
+          setHeat(td, w[j]);
+        }
         td.textContent=stage==="raw"?String(v):stage==="mask"?(blocked?"−∞":String(v)):(blocked?"0":w[j].toFixed(2));
         td.title=tokens[i]+" → "+tokens[j]+"："+(stage==="softmax"?w[j].toFixed(6):td.textContent);
         tr.append(td);
       });
       body.append(tr);
     });
-    document.getElementById("legend").style.visibility=stage==="raw"?"hidden":"visible";
+    document.getElementById("legend").hidden = stage === "raw";
   }
-  tabs.forEach((tab,index)=>{
-    tab.addEventListener("click",()=>render(tab.dataset.stage));
-    tab.addEventListener("keydown",e=>{
-      let next;
-      if(e.key==="ArrowRight")next=(index+1)%tabs.length;
-      else if(e.key==="ArrowLeft")next=(index-1+tabs.length)%tabs.length;
-      else if(e.key==="Home")next=0;
-      else if(e.key==="End")next=tabs.length-1;
-      else return;
-      e.preventDefault();
-      render(tabs[next].dataset.stage);
-      tabs[next].focus();
-    });
-  });
-  render("mask");
-})();
+  bindTabs(document.querySelector(".ui-tabs"), tab => render(tab.dataset.stage));
 </script>
 </body>
 </html>

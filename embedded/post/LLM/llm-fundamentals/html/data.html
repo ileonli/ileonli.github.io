@@ -4,152 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>训练数据来源</title>
-<style>
-  :root {
-    color-scheme: light dark;
-    --surface: #ffffff;
-    --surface-muted: #f4f4f5;
-    --text: #18181b;
-    --muted: #71717a;
-    --border: #e4e4e7;
-    --cat-green: 150 70%;
-    --cat-cyan: 200 80%;
-    --cat-orange: 25 85%;
-    --cat-purple: 265 70%;
-    --cat-magenta: 330 70%;
-    --cat-red: 355 75%;
-    --category: var(--cat-cyan);
-    --cat-text-l: 38%;
-    --cat-bg-l: 95%;
-    --cat-solid-l: 56%;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --surface: #171717;
-      --surface-muted: #262626;
-      --text: #fafafa;
-      --muted: #a1a1aa;
-      --border: #3f3f46;
-      --cat-text-l: 74%;
-      --cat-bg-l: 22%;
-      --cat-solid-l: 62%;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-    font-size: 14px;
-    line-height: 1.6;
-    text-align: left;
-    color: var(--text);
-    background: transparent;
-  }
-  h1, p, pre { margin: 0; }
-  .panel {
-    display: grid;
-    gap: 16px;
-    min-width: 0;
-    padding: 20px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-  }
-  h1 { font-size: 16px; line-height: 24px; font-weight: 500; }
-  .sources {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    min-width: 0;
-  }
-  .source {
-    display: inline-flex;
-    min-width: 0;
-    padding: 3px;
-    font: inherit;
-    text-align: left;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    cursor: pointer;
-  }
-  .source:hover { border-color: var(--muted); }
-  .source[aria-pressed="true"] { border-color: hsl(var(--category) var(--cat-solid-l)); }
-  .source:focus-visible { outline: 2px solid hsl(var(--category) var(--cat-solid-l)); outline-offset: 3px; }
-  .source-name {
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: 13px;
-    line-height: 20px;
-    font-weight: 500;
-    color: hsl(var(--category) var(--cat-text-l));
-    background: hsl(var(--category) var(--cat-bg-l));
-  }
-  .detail {
-    display: grid;
-    gap: 8px;
-    min-width: 0;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-  }
-  .excerpt {
-    line-height: 1.75;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-  }
-  .code {
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface-muted);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13px;
-    line-height: 20px;
-    overflow-x: auto;
-  }
-  .code code { font: inherit; }
-  .reference { font-size: 12px; line-height: 18px; color: var(--muted); overflow-wrap: anywhere; }
-  .reference a { color: inherit; text-underline-offset: 3px; }
-  [hidden] { display: none !important; }
-  @media (max-width: 600px) {
-    .panel { padding: 16px; }
-  }
-</style>
+<link rel=stylesheet href=/ui/embed.css>
 </head>
 <body>
-<main class="panel">
+<main class=ui-card>
   <h1>训练数据来源</h1>
-
-  <div class="sources" role="group" aria-label="数据来源">
-    <button class="source" type="button" data-source="web" aria-pressed="true" aria-controls="detail">
-      <span class="source-name">网页</span>
-    </button>
-    <button class="source" type="button" data-source="code" aria-pressed="false" aria-controls="detail">
-      <span class="source-name">代码</span>
-    </button>
-    <button class="source" type="button" data-source="books" aria-pressed="false" aria-controls="detail">
-      <span class="source-name">书籍</span>
-    </button>
-    <button class="source" type="button" data-source="forums" aria-pressed="false" aria-controls="detail">
-      <span class="source-name">论坛</span>
-    </button>
-    <button class="source" type="button" data-source="papers" aria-pressed="false" aria-controls="detail">
-      <span class="source-name">论文</span>
-    </button>
-    <button class="source" type="button" data-source="encyclopedia" aria-pressed="false" aria-controls="detail">
-      <span class="source-name">百科</span>
-    </button>
+  <div class=ui-tabs role=tablist aria-label=数据来源>
+    <button role=tab id=web aria-controls=detail aria-selected=true>网页</button>
+    <button role=tab id=code aria-controls=detail>代码</button>
+    <button role=tab id=books aria-controls=detail>书籍</button>
+    <button role=tab id=forums aria-controls=detail>论坛</button>
+    <button role=tab id=papers aria-controls=detail>论文</button>
+    <button role=tab id=encyclopedia aria-controls=detail>百科</button>
   </div>
-
-  <section id="detail" class="detail" aria-label="文本片段" aria-live="polite" aria-atomic="true">
-    <p id="excerpt" class="excerpt">HTTP/1.1 请求由请求行、请求头和可选的消息体组成。客户端使用请求方法说明希望执行的操作，服务器通过状态码表示处理结果。</p>
-    <pre id="code" class="code" hidden><code></code></pre>
-    <p id="reference" class="reference" hidden><a target="_blank" rel="noopener noreferrer"></a></p>
+  <section class=ui-stack id=detail role=tabpanel tabindex=0 aria-live=polite>
+    <p class=ui-prose id=excerpt></p>
+    <pre class=ui-code hidden><code></code></pre>
+    <a class=ui-caption target=_blank rel="noopener noreferrer" hidden></a>
   </section>
 </main>
 
-<script>
+<script type=module>
+  import { bindTabs } from "/ui/tabs.js";
+
   const sources = {
     web: {
       body: "HTTP/1.1 请求由请求行、请求头和可选的消息体组成。客户端使用请求方法说明希望执行的操作，服务器通过状态码表示处理结果。",
@@ -180,45 +57,22 @@ def total(values):
     },
   };
 
-  const buttons = Array.from(document.querySelectorAll(".source"));
+  const panel = document.getElementById("detail");
   const excerpt = document.getElementById("excerpt");
-  const code = document.getElementById("code");
-  const reference = document.getElementById("reference");
-  const link = reference.querySelector("a");
-
-  function sourceHash(value) {
-    let hash = 2166136261;
-    for (const char of value) {
-      hash = Math.imul(hash ^ char.codePointAt(0), 16777619) >>> 0;
+  const code = panel.querySelector("pre");
+  const link = panel.querySelector("a");
+  bindTabs(document.querySelector(".ui-tabs"), tab => {
+    const source = sources[tab.id];
+    panel.setAttribute("aria-labelledby", tab.id);
+    excerpt.hidden = tab.id === "code";
+    code.hidden = !excerpt.hidden;
+    const target = code.hidden ? excerpt : code.querySelector("code");
+    target.textContent = source.body;
+    link.hidden = !source.reference;
+    if (source.reference) {
+      link.textContent = source.reference.title;
+      link.href = source.reference.url;
     }
-    return hash;
-  }
-
-  const palette = ["green", "cyan", "orange", "purple", "magenta", "red"];
-  buttons.slice()
-    .sort((a, b) => sourceHash(a.dataset.source) - sourceHash(b.dataset.source))
-    .forEach((button, index) => {
-      button.style.setProperty("--category", "var(--cat-" + palette[index] + ")");
-    });
-
-  buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const key = button.dataset.source;
-      const source = sources[key];
-      buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
-      excerpt.hidden = key === "code";
-      code.hidden = key !== "code";
-      excerpt.textContent = key === "code" ? "" : source.body;
-      code.querySelector("code").textContent = key === "code" ? source.body : "";
-      reference.hidden = !source.reference;
-      if (source.reference) {
-        link.textContent = source.reference.title;
-        link.href = source.reference.url;
-      } else {
-        link.textContent = "";
-        link.removeAttribute("href");
-      }
-    });
   });
 </script>
 </body>

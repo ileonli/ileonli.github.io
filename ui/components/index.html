@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>全部组件 · 博客图解</title>
+<link rel=stylesheet href=/ui/embed.css>
+<style>
+  html { background: var(--surface); scroll-padding-top: 72px; }
+  main { max-width: 1000px; margin: auto; padding: 24px 24px 40px; }
+  a { color: inherit; text-decoration: none; }
+  a.ui-button:hover { border-color: var(--muted); }
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    gap: 24px;
+    margin-top: 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  nav a { padding: 12px 0; color: var(--muted); font-size: 13px; }
+  nav a:hover, nav a:focus-visible { color: var(--primary); }
+  nav small { margin-left: 6px; font-size: 12px; }
+  section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+  h2, .wide { grid-column: 1 / -1; }
+  article { display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+  h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+  h3 code { color: var(--muted); font-size: 12px; }
+  .stack { display: grid; gap: 8px; }
+  .ui-card { align-content: center; }
+  #LabLayout .ui-lab { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+  #batch label { flex: 1; padding-inline: 4px; }
+  #LabLayout .stack { align-self: stretch; grid-template-rows: auto 1fr; align-items: center; gap: var(--cell); }
+  .ui-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); }
+  .ui-checklist span { margin-left: auto; color: var(--muted); }
+  .ui-tabs { width: min(100%, 160px); }
+  .usage { display: grid; grid-template-columns: 30% minmax(0, 1fr); align-items: center; gap: var(--section); }
+  @media (max-width: 680px) {
+    main { padding: 16px; }
+    nav { justify-content: space-between; gap: 4px; }
+    nav small { display: none; }
+    section { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 400px) {
+    nav span { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class=ui-inline data-between>
+    <div class=ui-inline>
+      <h1>全部组件</h1>
+      <span class=ui-badge>20 个</span>
+      <a class=ui-button href=/ui/>组合示例 →</a>
+    </div>
+    <fieldset class=ui-choice id=theme aria-label=主题>
+      <label><input type=radio name=theme value=auto checked>系统</label>
+      <label><input type=radio name=theme value=light>浅色</label>
+      <label><input type=radio name=theme value=dark>深色</label>
+    </fieldset>
+  </header>
+  <nav aria-label=组件分类>
+    <a href=#layout><span>基础</span>布局<small>4</small></a>
+    <a href=#content>内容<span>展示</span><small>3</small></a>
+    <a href=#controls><span>交互</span>控件<small>4</small></a>
+    <a href=#charts>数据<span>可视化</span><small>6</small></a>
+    <a href=#flow><span>复杂</span>交互<small>3</small></a>
+  </nav>
+
+  <section id=layout>
+    <h2>基础布局</h2>
+    <article id=FigureCard>
+      <h3>图解容器 <code>FigureCard</code></h3>
+      <div class=ui-card>
+        <header class=ui-inline data-between>
+          <strong>逐步生成文本</strong>
+          <output class=ui-caption id=length></output>
+        </header>
+        <div class=ui-inline id=sentence aria-live=polite>
+          <span class=ui-badge data-token>我</span>
+          <span class=ui-badge data-token>喜欢</span>
+          <span class=ui-badge data-token>人工</span>
+          <span class=ui-badge data-token>智能</span>
+        </div>
+        <div class=ui-inline>
+          <button class=ui-button data-primary id=generate>生成下一个</button>
+          <button class=ui-button id=restart>重置</button>
+        </div>
+      </div>
+    </article>
+    <article id=LabLayout>
+      <h3>参数与结果联动 <code>LabLayout</code></h3>
+      <div class=ui-lab>
+        <header><strong>批量处理 32 个请求</strong></header>
+        <fieldset class=ui-choice id=batch>
+          <legend>每批请求数</legend>
+          <label><input type=radio name=batch value=2>2</label>
+          <label><input type=radio name=batch value=4 checked>4</label>
+          <label><input type=radio name=batch value=8>8</label>
+          <label><input type=radio name=batch value=16>16</label>
+        </fieldset>
+        <div class=stack>
+          <div class=ui-inline data-between>
+            <label for=portion class=ui-caption>单批占比</label>
+            <output for=batch id=share></output>
+          </div>
+          <meter class=ui-meter id=portion value=4 max=32 data-tone=cyan></meter>
+        </div>
+        <div class=ui-detail><output for=batch id=batches></output></div>
+      </div>
+    </article>
+    <article id=Inline>
+      <h3>同行排列与换行 <code>Inline</code></h3>
+      <div class=ui-card>
+        <div class=ui-inline>
+          <span class=ui-badge>分词</span><span class=ui-badge>词嵌入</span><span class=ui-badge>自注意力</span>
+          <span class=ui-badge>前馈网络</span><span class=ui-badge>归一化</span><span class=ui-badge>采样</span>
+        </div>
+      </div>
+    </article>
+    <article id=KeyValue>
+      <h3>键值对 <code>KeyValue</code></h3>
+      <div class=ui-card>
+        <dl class=ui-kv><dt>上下文窗口</dt><dd>8,192 Token</dd></dl>
+      </div>
+    </article>
+  </section>
+
+  <section id=content>
+    <h2>内容展示</h2>
+    <article id=Badge>
+      <h3>标签与可选 Token <code>Badge</code></h3>
+      <div class=ui-card>
+        <div class=ui-inline id=words>
+          <button class=ui-badge data-token aria-pressed=true>春</button>
+          <button class=ui-badge data-token aria-pressed=false>夏</button>
+          <button class=ui-badge data-token aria-pressed=false>秋</button>
+          <button class=ui-badge data-token aria-pressed=false>冬</button>
+          <span class=ui-badge>结束符</span>
+        </div>
+        <output class=ui-caption id=chosen>已选择第 1 个 Token · 春</output>
+      </div>
+    </article>
+    <article id=Note>
+      <h3>结果说明 <code>Note</code></h3>
+      <div class=ui-card>
+        <strong>缓存命中率为 75%</strong>
+        <p class=ui-note>本轮查找了 100 次，其中 75 次直接从缓存读取，剩余 25 次需要查询数据库。</p>
+      </div>
+    </article>
+    <article class=wide id=CodeBlock>
+      <h3>代码与向量 <code>CodeBlock</code></h3>
+      <div class=ui-card>
+        <div class=ui-tabs id=codeTabs role=tablist aria-label=点积示例>
+          <button role=tab id=formula aria-controls=equation aria-selected=true>公式</button>
+          <button role=tab id=python aria-controls=snippet>Python</button>
+        </div>
+        <pre class=ui-code id=equation role=tabpanel aria-labelledby=formula tabindex=0><code>[1, 2, 3] · [4, 5, 6] = 1 × 4 + 2 × 5 + 3 × 6 = 32</code></pre>
+        <pre class=ui-code id=snippet role=tabpanel aria-labelledby=python tabindex=0 hidden><code>q, k = [1, 2, 3], [4, 5, 6]
+sum(x * y for x, y in zip(q, k))  # 32</code></pre>
+      </div>
+    </article>
+  </section>
+
+  <section id=controls>
+    <h2>交互控件</h2>
+    <article id=Button>
+      <h3>操作按钮 <code>Button</code></h3>
+      <div class=ui-card>
+        <output id=queue>队列中有 1 个请求</output>
+        <div class=ui-inline>
+          <button class=ui-button data-primary id=enqueue>加入请求</button>
+          <button class=ui-button id=dequeue>移出请求</button>
+          <button class=ui-button data-plain id=clearQueue>清空</button>
+        </div>
+      </div>
+    </article>
+    <article id=ChoiceGroup>
+      <h3>单选切换 <code>ChoiceGroup</code></h3>
+      <div class=ui-card>
+        <fieldset class=ui-choice id=precision>
+          <legend>权重精度</legend>
+          <label><input type=radio name=precision value=4>FP32</label>
+          <label><input type=radio name=precision value=2 checked>FP16</label>
+          <label><input type=radio name=precision value=1>INT8</label>
+        </fieldset>
+        <output id=bytes>每个权重占 2 字节</output>
+      </div>
+    </article>
+    <article id=SliderField>
+      <h3>参数滑块 <code>SliderField</code></h3>
+      <div class=ui-card>
+        <div class=ui-slider>
+          <label for=topK>Top-K</label>
+          <output for=topK id=limit></output>
+          <input type=range id=topK min=1 max=10 value=3>
+        </div>
+        <p class=ui-note id=retained></p>
+      </div>
+    </article>
+    <article id=CheckList>
+      <h3>多选清单 <code>CheckList</code></h3>
+      <div class=ui-card>
+        <fieldset class=ui-checklist id=context>
+          <legend>加入上下文</legend>
+          <label><input type=checkbox value=64 checked>系统提示<span>64 Token</span></label>
+          <label><input type=checkbox value=256>历史对话<span>256 Token</span></label>
+          <label><input type=checkbox value=32 checked>当前问题<span>32 Token</span></label>
+        </fieldset>
+        <output id=total></output>
+      </div>
+    </article>
+  </section>
+
+  <section id=charts>
+    <h2>数据可视化</h2>
+    <article id=MetricStrip>
+      <h3>多指标摘要 <code>MetricStrip</code></h3>
+      <div class=ui-card>
+        <div class=ui-metrics>
+          <dl class=ui-kv><dt>首字延迟</dt><dd>180 ms</dd></dl>
+          <dl class=ui-kv><dt>生成速度</dt><dd>64 Token/s</dd></dl>
+          <dl class=ui-kv><dt>输出长度</dt><dd>512 Token</dd></dl>
+        </div>
+      </div>
+    </article>
+    <article id=Meter>
+      <h3>占用率与进度 <code>Meter</code></h3>
+      <div class=ui-card>
+        <div class=stack>
+          <label class=ui-inline data-between for=cache>缓存占用<span>6 / 8 GiB</span></label>
+          <meter class=ui-meter id=cache value=6 max=8 data-tone=green></meter>
+        </div>
+        <div class=stack>
+          <label class=ui-inline data-between for=task>任务进度<span>40%</span></label>
+          <progress class=ui-meter id=task max=100 value=40></progress>
+        </div>
+      </div>
+    </article>
+    <article id=BarList>
+      <h3>横向条形图 <code>BarList</code></h3>
+      <div class=ui-card>
+        <strong>下一个词的概率</strong>
+        <ul class=ui-bars id=probabilities>
+          <li><span class=ui-badge>晴天</span><meter class=ui-meter value=54 max=100 aria-label=晴天></meter><output>54%</output></li>
+          <li><span class=ui-badge>下雨</span><meter class=ui-meter value=28 max=100 aria-label=下雨></meter><output>28%</output></li>
+          <li><span class=ui-badge>多云</span><meter class=ui-meter value=13 max=100 aria-label=多云></meter><output>13%</output></li>
+          <li><span class=ui-badge>下雪</span><meter class=ui-meter value=5 max=100 aria-label=下雪></meter><output>5%</output></li>
+        </ul>
+      </div>
+    </article>
+    <article id=ColumnChart>
+      <h3>柱状图 <code>ColumnChart</code></h3>
+      <div class=ui-card>
+        <strong>每轮处理的请求数</strong>
+        <ul class=ui-columns data-tone=cyan>
+          <li style=--value:25%><output>1</output>第1轮</li>
+          <li style=--value:50%><output>2</output>第2轮</li>
+          <li style=--value:100%><output>4</output>第3轮</li>
+          <li style=--value:75%><output>3</output>第4轮</li>
+          <li style=--value:50%><output>2</output>第5轮</li>
+          <li style=--value:25%><output>1</output>第6轮</li>
+        </ul>
+      </div>
+    </article>
+    <article id=Donut>
+      <h3>环形占比图 <code>Donut</code></h3>
+      <div class=ui-card>
+        <div class=usage>
+          <div class=ui-donut data-tone=purple id=ring>
+            <svg viewBox="0 0 40 40" aria-hidden=true>
+              <circle cx=20 cy=20 r=18 />
+              <circle cx=20 cy=20 r=18 pathLength=100 />
+            </svg>
+            <output for=vram id=percent></output>
+          </div>
+          <div class=ui-slider>
+            <label for=vram>显存占用</label>
+            <output for=vram id=used></output>
+            <input type=range id=vram min=0 max=24 value=18>
+          </div>
+        </div>
+      </div>
+    </article>
+    <article id=Heatmap>
+      <h3>热力图 <code>Heatmap</code></h3>
+      <div class=ui-card>
+        <div class=ui-inline data-between>
+          <strong>注意力权重</strong><span class=ui-caption>0% – 100% · 横线表示屏蔽</span>
+        </div>
+        <table class=ui-heatmap data-tone=cyan aria-label=注意力权重 id=weights>
+          <thead><tr><th></th><th>我</th><th>喜欢</th><th>猫</th></tr></thead>
+          <tbody>
+            <tr><th scope=row>我</th><td><button>100%</button></td><td data-blocked>—</td><td data-blocked>—</td></tr>
+            <tr><th scope=row>喜欢</th><td><button>45%</button></td><td><button>55%</button></td><td data-blocked>—</td></tr>
+            <tr><th scope=row>猫</th><td><button>10%</button></td><td><button aria-pressed=true>70%</button></td><td><button>20%</button></td></tr>
+          </tbody>
+        </table>
+        <output id=weight></output>
+      </div>
+    </article>
+  </section>
+
+  <section id=flow>
+    <h2>复杂交互</h2>
+    <article id=Stepper>
+      <h3>分步演示 <code>Stepper</code></h3>
+      <div class=ui-card>
+        <ol class=ui-stepper id=steps>
+          <li>分词</li><li>查词表</li><li>取向量</li>
+        </ol>
+        <output id=explanation></output>
+        <div class=ui-inline>
+          <button class=ui-button id=prev>上一步</button>
+          <button class=ui-button data-primary id=next>下一步</button>
+        </div>
+      </div>
+    </article>
+    <article id=Timeline>
+      <h3>请求时间轴 <code>Timeline</code></h3>
+      <div class=ui-card>
+        <ul class=ui-timeline id=lanes aria-label=请求执行区间>
+          <li>请求 A<div><span data-tone=cyan style=--start:0%;--duration:50%></span></div><span class=ui-caption>1 – 3</span></li>
+          <li>请求 B<div><span data-tone=orange style=--start:16.667%;--duration:50%></span></div><span class=ui-caption>2 – 4</span></li>
+          <li>请求 C<div><span data-tone=purple style=--start:33.333%;--duration:66.667%></span></div><span class=ui-caption>3 – 6</span></li>
+        </ul>
+        <div class=ui-slider>
+          <label for=round>当前轮次</label>
+          <output for=round id=marker></output>
+          <input type=range id=round min=1 max=6 value=3>
+        </div>
+      </div>
+    </article>
+    <article class=wide id=Workflow>
+      <h3>任务流程与重试 <code>Workflow</code></h3>
+      <div class=ui-card>
+        <ol class=ui-workflow id=workflow aria-live=polite>
+          <li><strong>读取文档</strong><span class=ui-caption></span></li>
+          <li><strong>生成向量</strong><span class=ui-caption></span></li>
+          <li><strong>写入索引</strong><span class=ui-caption></span></li>
+        </ol>
+        <div class=ui-inline>
+          <button class=ui-button data-primary id=advance>重试</button>
+          <button class=ui-button id=reset>重置</button>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<script type=module>
+  import { tokenTone } from "/ui/tokens.js";
+  import { bindTabs } from "/ui/tabs.js";
+  const byId = id => document.getElementById(id);
+  byId("theme").onchange = event => {
+    const theme = event.target.value;
+    document.documentElement.style.colorScheme = theme === "auto" ? "light dark" : theme;
+  };
+  for (const token of document.querySelectorAll("[data-token]")) {
+    token.dataset.tone = tokenTone(token.textContent);
+  }
+  for (const row of byId("probabilities").children) {
+    row.dataset.tone = tokenTone(row.firstElementChild.textContent);
+  }
+
+  const sentence = [...byId("sentence").children];
+  function generate(count) {
+    sentence.forEach((word, i) => { word.hidden = i >= count; });
+    byId("length").value = count + " / " + sentence.length + " Token";
+    byId("generate").disabled = count === sentence.length;
+    byId("generate").onclick = () => generate(count + 1);
+  }
+  byId("restart").onclick = () => generate(2);
+  generate(2);
+
+  function readInput(id, update) {
+    const input = byId(id);
+    input.oninput = () => update(Number(input.value));
+    input.oninput();
+  }
+  const batch = byId("batch");
+  function updateBatch() {
+    const size = Number(batch.querySelector(":checked").value);
+    byId("portion").value = size;
+    byId("share").value = size / 32 * 100 + "%";
+    byId("batches").value = "每批处理 " + size + " 个请求，共需 " + 32 / size + " 批。";
+  }
+  batch.onchange = updateBatch;
+  updateBatch();
+
+  const words = [...byId("words").querySelectorAll("button")];
+  words.forEach((word, i) => {
+    word.onclick = () => {
+      for (const item of words) item.setAttribute("aria-pressed", item === word);
+      byId("chosen").value = "已选择第 " + (i + 1) + " 个 Token · " + word.textContent;
+    };
+  });
+  bindTabs(byId("codeTabs"), tab => {
+    for (const panel of byId("CodeBlock").querySelectorAll("[role=tabpanel]")) {
+      panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+    }
+  });
+
+  let queued = 1;
+  function setQueue(count) {
+    queued = count;
+    byId("queue").value = "队列中有 " + count + " 个请求";
+    byId("dequeue").disabled = byId("clearQueue").disabled = count === 0;
+  }
+  byId("enqueue").onclick = () => setQueue(queued + 1);
+  byId("dequeue").onclick = () => setQueue(queued - 1);
+  byId("clearQueue").onclick = () => setQueue(0);
+  byId("precision").onchange = event => {
+    byId("bytes").value = "每个权重占 " + event.target.value + " 字节";
+  };
+  readInput("topK", k => {
+    byId("limit").value = k;
+    byId("retained").textContent = "只从概率最高的 " + k + " 个候选词中采样。";
+  });
+  function updateContext() {
+    const items = [...byId("context").querySelectorAll(":checked")];
+    byId("total").value = "合计 " + items.reduce((n, item) => n + Number(item.value), 0) + " Token";
+  }
+  byId("context").onchange = updateContext;
+  updateContext();
+
+  readInput("vram", used => {
+    const percent = used / 24 * 100;
+    byId("ring").style.setProperty("--value", percent);
+    byId("percent").value = Math.round(percent) + "%";
+    byId("used").value = used + " / 24 GiB";
+  });
+  const matrix = byId("weights");
+  const cells = matrix.querySelectorAll("button");
+  for (const button of cells) {
+    const cell = button.parentElement;
+    cell.style.setProperty("--heat", (8 + parseFloat(button.textContent) * .48) + "%");
+    button.onclick = () => {
+      for (const other of cells) other.setAttribute("aria-pressed", other === button);
+      const from = cell.parentElement.cells[0].textContent;
+      const to = matrix.rows[0].cells[cell.cellIndex].textContent;
+      byId("weight").value = from + " → " + to + " 的注意力权重为 " + button.textContent + "。";
+    };
+  }
+  matrix.querySelector("[aria-pressed=true]").click();
+
+  function markCurrent(item, current) {
+    if (current) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  }
+  const explanations = ["把文本切成一串 Token。", "在词表中查出每个 Token 的编号。", "用编号从嵌入矩阵中取出对应的向量。"];
+  function showStep(index) {
+    [...byId("steps").children].forEach((item, i) => markCurrent(item, i === index));
+    byId("explanation").value = explanations[index];
+    byId("prev").disabled = index === 0;
+    byId("next").disabled = index === explanations.length - 1;
+    byId("prev").onclick = () => showStep(index - 1);
+    byId("next").onclick = () => showStep(index + 1);
+  }
+  showStep(0);
+  readInput("round", round => {
+    byId("lanes").style.setProperty("--cursor", (round - .5) / 6 * 100 + "%");
+    byId("marker").value = "第 " + round + " 轮";
+  });
+
+  const tasks = [...byId("workflow").children];
+  function showTask(index) {
+    tasks.forEach((item, i) => {
+      markCurrent(item, i === index);
+      item.toggleAttribute("data-done", i < index);
+      item.lastElementChild.textContent = i < index ? "已完成" : "等待中";
+    });
+    if (index === 1) tasks[index].lastElementChild.textContent = "请求超时，等待重试";
+    if (index === 2) tasks[index].lastElementChild.textContent = "向量已就绪，等待写入";
+    byId("advance").textContent = ["", "重试", "写入索引", "全部完成"][index];
+    byId("advance").disabled = index === tasks.length;
+    byId("advance").onclick = () => showTask(index + 1);
+  }
+  byId("reset").onclick = () => showTask(1);
+  showTask(1);
+</script>
+</body>
+</html>

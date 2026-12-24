@@ -4,140 +4,141 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>多头注意力（Multi-Head Attention）</title>
-<style>
-  :root {
-    color-scheme: light dark;
-    --ink: #20252d;
-    --muted: #67717f;
-    --line: #8793a2;
-    --neutral-fill: #f2f4f7;
-    --blue: #2563eb;
-    --blue-fill: #eef4ff;
-    --amber: #b86b06;
-    --amber-fill: #fff5e5;
-    --green: #16803c;
-    --green-fill: #ecf9ef;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ink: #e6edf3; --muted: #aebac7; --line: #778ca2;
-      --neutral-fill: #252e38; --blue: #8ab4ff; --blue-fill: #1c304d;
-      --amber: #f6be70; --amber-fill: #3c3021;
-      --green: #75d99a; --green-fill: #1c3528;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; color: var(--ink); background: transparent; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif; }
-  figure { margin: 0 auto; padding: 12px 6px 16px; max-width: 720px; }
-  h1 { margin: 0 0 4px; font-size: 18px; font-weight: 650; text-align: center; }
-  figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; text-align: center; line-height: 1.55; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  svg text { font-size: 13px; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
-  .strong { font-size: 15px; font-weight: 650; }
-  .dim { font-size: 11px; fill: var(--muted); }
-  .arrow { fill: none; stroke: var(--line); stroke-width: 1.35; marker-end: url(#arrow); }
-  .connector { fill: none; stroke: var(--line); stroke-width: 1.35; }
-  .neutral { fill: var(--neutral-fill); stroke: var(--line); stroke-width: 1; }
-  .head-a { --accent: var(--blue); --head-fill: var(--blue-fill); }
-  .head-b { --accent: var(--amber); --head-fill: var(--amber-fill); }
-  .head-box { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 3; }
-  .head-node { fill: var(--head-fill); stroke: var(--accent); stroke-width: 1; }
-  .head-title { fill: var(--accent); font-weight: 650; font-size: 14px; }
-  .green { fill: var(--green-fill); stroke: var(--green); stroke-width: 1; }
-  @media print { figure { break-inside: avoid; } }
-</style>
+<link rel=stylesheet href=/ui/embed.css>
 </head>
 <body>
-<figure>
-  <h1>多头注意力（Multi-Head Attention）</h1>
-  <svg viewBox="0 0 520 452" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
+<main class=ui-card>
+  <div class=ui-inline data-between>
+    <h1>多头注意力</h1>
+    <span class=ui-caption>Multi-Head Attention</span>
+  </div>
+  <svg class=ui-diagram data-flow width="544" height="452" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
     <title id="diagram-title">多头自注意力计算流程</title>
     <desc id="diagram-desc">输入 n 乘 8 的序列向量，通过两组独立的查询、键和值投影形成两个注意力头。每头维度为 4，分别执行缩放点积注意力，然后将输出拼接并进行线性投影，得到 n 乘 8 的输出向量。</desc>
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-        <path d="M 0 1 L 9 5 L 0 9 Z" fill="var(--line)"/>
+        <path d="M 0 1 L 9 5 L 0 9 Z"/>
       </marker>
     </defs>
 
     <!-- Shared input -->
-    <rect x="160" y="6" width="200" height="42" rx="7" class="neutral"/>
-    <text x="260" y="20" class="strong">输入序列 X</text>
-    <text x="260" y="36" class="dim">n × 8</text>
-    <path d="M260 48 V61 H130 V75 M260 61 H390 V75" class="connector"/>
+    <rect x="25%" y="6" width="50%" height="42" rx="7"/>
+    <text x="50%" y="20" class="title">输入序列 X</text>
+    <text x="50%" y="36" class="hint">n × 8</text>
+    <g class="edge">
+      <line x1="50%" y1="48" x2="50%" y2="61"/>
+      <line x1="25%" y1="61" x2="75%" y2="61"/>
+      <line x1="25%" y1="61" x2="25%" y2="75"/>
+      <line x1="75%" y1="61" x2="75%" y2="75"/>
+    </g>
 
     <!-- Head 1 -->
-    <g class="head-a">
-      <rect x="8" y="75" width="244" height="208" rx="8" class="head-box"/>
-      <text x="130" y="91" class="head-title">Head 1</text>
+    <svg x="0%" width="50%" height="100%" data-tone=cyan>
+      <rect x="1.5%" y="75" width="97%" height="208" rx="8" class="group"/>
+      <text x="50%" y="91" class="title">Head 1</text>
 
-      <path d="M130 102 V104 H58 V112 M130 104 V112 M130 104 H202 V112" class="connector"/>
-      <rect x="26" y="112" width="64" height="32" rx="5" class="head-node"/>
-      <rect x="98" y="112" width="64" height="32" rx="5" class="head-node"/>
-      <rect x="170" y="112" width="64" height="32" rx="5" class="head-node"/>
-      <text x="58" y="128">W<tspan baseline-shift="sub" font-size="9">Q1</tspan></text>
-      <text x="130" y="128">W<tspan baseline-shift="sub" font-size="9">K1</tspan></text>
-      <text x="202" y="128">W<tspan baseline-shift="sub" font-size="9">V1</tspan></text>
-      <path d="M58 144 V156 M130 144 V156 M202 144 V156" class="arrow"/>
+      <g class="edge">
+        <line x1="18%" y1="104" x2="82%" y2="104"/>
+        <line x1="18%" y1="104" x2="18%" y2="112"/>
+        <line x1="50%" y1="100" x2="50%" y2="112"/>
+        <line x1="82%" y1="104" x2="82%" y2="112"/>
+      </g>
+      <rect x="4%" y="112" width="28%" height="32" rx="5" class="node"/>
+      <rect x="36%" y="112" width="28%" height="32" rx="5" class="node"/>
+      <rect x="68%" y="112" width="28%" height="32" rx="5" class="node"/>
+      <text x="18%" y="128">W<tspan baseline-shift="sub">Q1</tspan></text>
+      <text x="50%" y="128">W<tspan baseline-shift="sub">K1</tspan></text>
+      <text x="82%" y="128">W<tspan baseline-shift="sub">V1</tspan></text>
+      <g class="edge" marker-end="url(#arrow)">
+        <line x1="18%" y1="144" x2="18%" y2="156"/>
+        <line x1="50%" y1="144" x2="50%" y2="156"/>
+        <line x1="82%" y1="144" x2="82%" y2="156"/>
+      </g>
 
-      <rect x="26" y="158" width="64" height="38" rx="5" class="neutral"/>
-      <rect x="98" y="158" width="64" height="38" rx="5" class="neutral"/>
-      <rect x="170" y="158" width="64" height="38" rx="5" class="neutral"/>
-      <text x="58" y="170" class="strong">Q₁</text><text x="130" y="170" class="strong">K₁</text><text x="202" y="170" class="strong">V₁</text>
-      <text x="58" y="186" class="dim">n × 4</text><text x="130" y="186" class="dim">n × 4</text><text x="202" y="186" class="dim">n × 4</text>
-      <path d="M58 196 V212 M130 196 V212 M202 196 V212" class="arrow"/>
+      <rect x="4%" y="158" width="28%" height="38" rx="5"/>
+      <rect x="36%" y="158" width="28%" height="38" rx="5"/>
+      <rect x="68%" y="158" width="28%" height="38" rx="5"/>
+      <text x="18%" y="170" class="title">Q₁</text><text x="50%" y="170" class="title">K₁</text><text x="82%" y="170" class="title">V₁</text>
+      <text x="18%" y="186" class="hint">n × 4</text><text x="50%" y="186" class="hint">n × 4</text><text x="82%" y="186" class="hint">n × 4</text>
+      <g class="edge" marker-end="url(#arrow)">
+        <line x1="18%" y1="196" x2="18%" y2="212"/>
+        <line x1="50%" y1="196" x2="50%" y2="212"/>
+        <line x1="82%" y1="196" x2="82%" y2="212"/>
+      </g>
 
-      <rect x="26" y="214" width="208" height="54" rx="6" class="head-node"/>
-      <text x="130" y="233" class="strong">Scaled Dot-Product</text>
-      <text x="130" y="252">Attention</text>
-    </g>
+      <rect x="4%" y="214" width="92%" height="54" rx="6" class="node"/>
+      <text x="50%" y="232">Scaled Dot-Product</text>
+      <text x="50%" y="252">Attention</text>
+    </svg>
 
     <!-- Head 2 -->
-    <g class="head-b">
-      <rect x="268" y="75" width="244" height="208" rx="8" class="head-box"/>
-      <text x="390" y="91" class="head-title">Head 2</text>
+    <svg x="50%" width="50%" height="100%" data-tone=orange>
+      <rect x="1.5%" y="75" width="97%" height="208" rx="8" class="group"/>
+      <text x="50%" y="91" class="title">Head 2</text>
 
-      <path d="M390 102 V104 H318 V112 M390 104 V112 M390 104 H462 V112" class="connector"/>
-      <rect x="286" y="112" width="64" height="32" rx="5" class="head-node"/>
-      <rect x="358" y="112" width="64" height="32" rx="5" class="head-node"/>
-      <rect x="430" y="112" width="64" height="32" rx="5" class="head-node"/>
-      <text x="318" y="128">W<tspan baseline-shift="sub" font-size="9">Q2</tspan></text>
-      <text x="390" y="128">W<tspan baseline-shift="sub" font-size="9">K2</tspan></text>
-      <text x="462" y="128">W<tspan baseline-shift="sub" font-size="9">V2</tspan></text>
-      <path d="M318 144 V156 M390 144 V156 M462 144 V156" class="arrow"/>
+      <g class="edge">
+        <line x1="18%" y1="104" x2="82%" y2="104"/>
+        <line x1="18%" y1="104" x2="18%" y2="112"/>
+        <line x1="50%" y1="100" x2="50%" y2="112"/>
+        <line x1="82%" y1="104" x2="82%" y2="112"/>
+      </g>
+      <rect x="4%" y="112" width="28%" height="32" rx="5" class="node"/>
+      <rect x="36%" y="112" width="28%" height="32" rx="5" class="node"/>
+      <rect x="68%" y="112" width="28%" height="32" rx="5" class="node"/>
+      <text x="18%" y="128">W<tspan baseline-shift="sub">Q2</tspan></text>
+      <text x="50%" y="128">W<tspan baseline-shift="sub">K2</tspan></text>
+      <text x="82%" y="128">W<tspan baseline-shift="sub">V2</tspan></text>
+      <g class="edge" marker-end="url(#arrow)">
+        <line x1="18%" y1="144" x2="18%" y2="156"/>
+        <line x1="50%" y1="144" x2="50%" y2="156"/>
+        <line x1="82%" y1="144" x2="82%" y2="156"/>
+      </g>
 
-      <rect x="286" y="158" width="64" height="38" rx="5" class="neutral"/>
-      <rect x="358" y="158" width="64" height="38" rx="5" class="neutral"/>
-      <rect x="430" y="158" width="64" height="38" rx="5" class="neutral"/>
-      <text x="318" y="170" class="strong">Q₂</text><text x="390" y="170" class="strong">K₂</text><text x="462" y="170" class="strong">V₂</text>
-      <text x="318" y="186" class="dim">n × 4</text><text x="390" y="186" class="dim">n × 4</text><text x="462" y="186" class="dim">n × 4</text>
-      <path d="M318 196 V212 M390 196 V212 M462 196 V212" class="arrow"/>
+      <rect x="4%" y="158" width="28%" height="38" rx="5"/>
+      <rect x="36%" y="158" width="28%" height="38" rx="5"/>
+      <rect x="68%" y="158" width="28%" height="38" rx="5"/>
+      <text x="18%" y="170" class="title">Q₂</text><text x="50%" y="170" class="title">K₂</text><text x="82%" y="170" class="title">V₂</text>
+      <text x="18%" y="186" class="hint">n × 4</text><text x="50%" y="186" class="hint">n × 4</text><text x="82%" y="186" class="hint">n × 4</text>
+      <g class="edge" marker-end="url(#arrow)">
+        <line x1="18%" y1="196" x2="18%" y2="212"/>
+        <line x1="50%" y1="196" x2="50%" y2="212"/>
+        <line x1="82%" y1="196" x2="82%" y2="212"/>
+      </g>
 
-      <rect x="286" y="214" width="208" height="54" rx="6" class="head-node"/>
-      <text x="390" y="233" class="strong">Scaled Dot-Product</text>
-      <text x="390" y="252">Attention</text>
-    </g>
+      <rect x="4%" y="214" width="92%" height="54" rx="6" class="node"/>
+      <text x="50%" y="232">Scaled Dot-Product</text>
+      <text x="50%" y="252">Attention</text>
+    </svg>
 
     <!-- Concatenation and output projection -->
-    <path d="M130 268 V316 M390 268 V316" class="arrow"/>
-    <rect x="100" y="289" width="60" height="20" rx="4" class="neutral"/>
-    <rect x="360" y="289" width="60" height="20" rx="4" class="neutral"/>
-    <text x="130" y="299" class="dim">n × 4</text>
-    <text x="390" y="299" class="dim">n × 4</text>
+    <g class="edge" marker-end="url(#arrow)">
+      <line x1="25%" y1="268" x2="25%" y2="316"/>
+      <line x1="75%" y1="268" x2="75%" y2="316"/>
+    </g>
+    <rect x="15%" y="289" width="20%" height="20" rx="4"/>
+    <rect x="65%" y="289" width="20%" height="20" rx="4"/>
+    <text x="25%" y="299" class="hint">n × 4</text>
+    <text x="75%" y="299" class="hint">n × 4</text>
 
-    <rect x="80" y="318" width="360" height="41" rx="6" class="green"/>
-    <text x="260" y="331" class="strong">Concat（拼接）</text>
-    <text x="260" y="347" class="dim">n × 8</text>
+    <rect x="15%" y="318" width="70%" height="41" rx="6" data-tone=green />
+    <text x="50%" y="331" class="title">Concat（拼接）</text>
+    <text x="50%" y="347" class="hint">n × 8</text>
 
-    <path d="M260 359 V371" class="arrow"/>
-    <rect x="80" y="373" width="360" height="30" rx="6" class="neutral"/>
-    <text x="260" y="388">Linear（输出投影 Wₒ）</text>
+    <line x1="50%" y1="359" x2="50%" y2="371" class="edge" marker-end="url(#arrow)"/>
+    <rect x="15%" y="373" width="70%" height="30" rx="6"/>
+    <text x="50%" y="388">Linear（输出投影 Wₒ）</text>
 
-    <path d="M260 403 V413" class="arrow"/>
-    <rect x="160" y="415" width="200" height="33" rx="6" class="green"/>
-    <text x="260" y="426" class="strong">输出向量</text>
-    <text x="260" y="440" class="dim">n × 8</text>
+    <line x1="50%" y1="403" x2="50%" y2="413" class="edge" marker-end="url(#arrow)"/>
+    <rect x="25%" y="415" width="50%" height="33" rx="6" data-tone=green />
+    <text x="50%" y="426" class="title">输出向量</text>
+    <text x="50%" y="440" class="hint">n × 8</text>
   </svg>
-  <figcaption>示例：序列长度为 n、隐藏维度为 8、注意力头数为 2，每头维度为 4。</figcaption>
-</figure>
+  <div class="ui-detail ui-metrics ui-center" data-columns=4>
+    <dl class=ui-kv><dt>序列长度</dt><dd>n</dd></dl>
+    <dl class=ui-kv><dt>隐藏维度</dt><dd>8</dd></dl>
+    <dl class=ui-kv><dt>注意力头数</dt><dd>2</dd></dl>
+    <dl class=ui-kv><dt>每头维度</dt><dd>4</dd></dl>
+  </div>
+</main>
 </body>
 </html>

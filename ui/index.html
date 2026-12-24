@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>图解组件</title>
+<link rel=stylesheet href=/ui/embed.css>
+<style>
+  html { background: var(--surface); }
+  main { max-width: 1000px; margin: auto; padding: 24px; display: grid; gap: 16px; }
+  @media (max-width: 720px) {
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class=ui-inline data-between>
+    <div class=ui-inline>
+      <svg width=20 height=20 viewBox="0 0 20 20" fill=none stroke=currentColor stroke-width=1.5 aria-hidden=true>
+        <rect x=2 y=2 width=6 height=6 rx=1.5 /><rect x=12 y=2 width=6 height=6 rx=1.5 />
+        <rect x=2 y=12 width=6 height=6 rx=1.5 /><rect x=12 y=12 width=6 height=6 rx=1.5 />
+      </svg>
+      <h1>图解组件</h1>
+      <a class=ui-button href=/ui/components/>全部 20 个组件 →</a>
+    </div>
+    <fieldset class=ui-choice id=theme aria-label=主题>
+      <label><input type=radio name=theme value=auto checked>系统</label>
+      <label><input type=radio name=theme value=light>浅色</label>
+      <label><input type=radio name=theme value=dark>深色</label>
+    </fieldset>
+  </header>
+
+  <section class=ui-lab>
+    <header class=ui-inline data-between>
+      <h2>采样温度</h2>
+      <button type=button class=ui-button data-plain id=reset>
+        <svg width=14 height=14 viewBox="0 0 16 16" fill=none stroke=currentColor stroke-width=1.5 stroke-linecap=round stroke-linejoin=round aria-hidden=true>
+          <path d="M2 2v4h4M2.5 6a6 6 0 1 1 0 4"/>
+        </svg>
+        重置
+      </button>
+    </header>
+    <div class=ui-stack>
+      <div class=ui-slider>
+        <label for=temperature>温度 T</label>
+        <output for=temperature id=reading>1.0</output>
+        <input type=range id=temperature min=0.1 max=2 step=0.1 value=1>
+      </div>
+      <pre class=ui-code><code>p = softmax(logits / T)</code></pre>
+      <p class=ui-note>温度越高，候选词的概率越接近。</p>
+    </div>
+    <div class=ui-stack>
+      <h3>今天天气很…</h3>
+      <ul class=ui-bars id=candidates>
+        <li><span class=ui-badge>好</span><meter class=ui-meter aria-label=好 value=0></meter><output></output></li>
+        <li><span class=ui-badge>差</span><meter class=ui-meter aria-label=差 value=0></meter><output></output></li>
+        <li><span class=ui-badge>热</span><meter class=ui-meter aria-label=热 value=0></meter><output></output></li>
+        <li><span class=ui-badge>凉爽</span><meter class=ui-meter aria-label=凉爽 value=0></meter><output></output></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class=ui-metrics data-columns=2>
+    <section class=ui-card>
+      <header class=ui-inline data-between>
+        <h2>注意力权重</h2>
+        <span class=ui-caption>点击格子查看权重</span>
+      </header>
+      <table class=ui-heatmap data-tone=cyan aria-label=因果注意力权重>
+        <thead><tr><th></th><th>我</th><th>喜欢</th><th>人工</th><th>智能</th></tr></thead>
+        <tbody id=weights></tbody>
+      </table>
+      <p class=ui-note id=selection role=status></p>
+    </section>
+
+    <section class=ui-card>
+      <header class=ui-inline data-between>
+        <h2>显存占用</h2>
+        <span class=ui-badge>24 GiB</span>
+      </header>
+      <div class=ui-inline>
+        <div class=ui-donut data-tone=purple>
+          <svg viewBox="0 0 40 40" aria-hidden=true>
+            <circle cx=20 cy=20 r=18 />
+            <circle cx=20 cy=20 r=18 pathLength=100 />
+          </svg>
+          <output id=percent></output>
+        </div>
+        <fieldset class="ui-checklist ui-grow" id=allocation aria-label=显存分配>
+          <label><input type=checkbox value=12 checked>模型权重<span class=ui-caption>12 GiB</span></label>
+          <label><input type=checkbox value=6 checked>KV 缓存<span class=ui-caption>6 GiB</span></label>
+          <label><input type=checkbox value=2>临时张量<span class=ui-caption>2 GiB</span></label>
+        </fieldset>
+      </div>
+      <div class=ui-detail>
+        <div class=ui-metrics data-columns=3>
+          <dl class=ui-kv><dt>已占用</dt><dd id=used></dd></dl>
+          <dl class=ui-kv><dt>可用</dt><dd id=free></dd></dl>
+          <dl class=ui-kv><dt>占用项</dt><dd id=count></dd></dl>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class=ui-lab data-even>
+    <header class=ui-inline data-between>
+      <h2>连续批处理</h2>
+      <div class=ui-inline>
+        <button class=ui-button type=button id=prev>上一轮</button>
+        <ol class=ui-stepper id=rounds aria-label=当前轮次></ol>
+        <button class=ui-button type=button data-primary id=next>下一轮</button>
+      </div>
+    </header>
+    <div class=ui-stack>
+      <h3>请求执行区间</h3>
+      <ul class=ui-timeline id=lanes></ul>
+    </div>
+    <div class=ui-stack>
+      <h3>每轮执行的请求数</h3>
+      <ul class=ui-columns id=columns></ul>
+    </div>
+    <ol class=ui-workflow aria-live=polite>
+      <li><strong>等待中</strong><span class=ui-caption id=waiting></span></li>
+      <li aria-current=step><strong>执行中</strong><span class=ui-caption id=running></span></li>
+      <li><strong>已完成</strong><span class=ui-caption id=done></span></li>
+    </ol>
+  </section>
+</main>
+
+<script type=module>
+  import { setColumn, setCursor, setDonut, setHeat, setRange } from "/ui/charts.js";
+  import { tokenTone } from "/ui/tokens.js";
+  const byId = id => document.getElementById(id);
+  byId("theme").onchange = event => {
+    const theme = event.target.value;
+    document.documentElement.style.colorScheme = theme === "auto" ? "light dark" : theme;
+  };
+
+  const temperature = byId("temperature");
+  const candidates = [...byId("candidates").children];
+  for (const row of candidates) row.dataset.tone = tokenTone(row.firstElementChild.textContent);
+  function sample() {
+    const t = temperature.valueAsNumber;
+    const scores = [0, -1, -1.7, -2.4].map(score => Math.exp(score / t));
+    const total = scores.reduce((sum, score) => sum + score, 0);
+    byId("reading").value = t.toFixed(1);
+    candidates.forEach((row, i) => {
+      const p = scores[i] / total;
+      row.querySelector("meter").value = p;
+      row.querySelector("output").value = (100 * p).toFixed(1) + "%";
+    });
+  }
+  temperature.oninput = sample;
+  byId("reset").onclick = () => { temperature.value = 1; sample(); };
+  sample();
+
+  const words = ["我", "喜欢", "人工", "智能"];
+  const weights = [[100], [36, 64], [14, 60, 26], [8, 18, 62, 12]];
+  const matrix = byId("weights");
+  weights.forEach((values, i) => {
+    const row = matrix.insertRow();
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = words[i];
+    row.append(label);
+    words.forEach((word, j) => {
+      const cell = row.insertCell();
+      if (j > i) {
+        cell.dataset.blocked = "";
+        cell.textContent = "—";
+        cell.setAttribute("aria-label", "已屏蔽");
+        return;
+      }
+      const button = document.createElement("button");
+      setHeat(cell, values[j] / 100);
+      button.textContent = values[j] + "%";
+      button.setAttribute("aria-pressed", "false");
+      button.onclick = () => {
+        matrix.querySelector("[aria-pressed=true]")?.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-pressed", "true");
+        byId("selection").textContent = words[i] + " → " + word + " 的注意力权重为 " + button.textContent + "。";
+      };
+      cell.append(button);
+    });
+  });
+  matrix.rows[3].cells[3].firstChild.click();
+
+  const allocation = byId("allocation");
+  function memory() {
+    const items = [...allocation.querySelectorAll(":checked")];
+    const used = items.reduce((sum, item) => sum + Number(item.value), 0);
+    const percent = used / 24 * 100;
+    setDonut(document.querySelector(".ui-donut"), percent);
+    byId("percent").value = Math.round(percent) + "%";
+    byId("used").textContent = used + " GiB";
+    byId("free").textContent = (24 - used) + " GiB";
+    byId("count").textContent = items.length + " 项";
+  }
+  allocation.onchange = memory;
+  memory();
+
+  const requests = [
+    { name: "A", start: 1, end: 3, tone: "cyan" },
+    { name: "B", start: 2, end: 4, tone: "orange" },
+    { name: "C", start: 3, end: 6, tone: "purple" },
+    { name: "D", start: 4, end: 5, tone: "green" },
+  ];
+  const rounds = 6;
+  let current = 3;
+  const active = round => requests.filter(r => r.start <= round && round <= r.end);
+  for (const {name, start, end, tone} of requests) {
+    const lane = document.createElement("li");
+    lane.append("请求 " + name);
+    const track = document.createElement("div");
+    const block = document.createElement("span");
+    block.dataset.tone = tone;
+    setRange(block, start - 1, end, rounds);
+    const range = document.createElement("span");
+    range.className = "ui-caption";
+    range.textContent = start + " – " + end;
+    track.append(block);
+    lane.append(track, range);
+    byId("lanes").append(lane);
+  }
+  for (let n = 1; n <= rounds; n++) {
+    const step = document.createElement("li");
+    step.setAttribute("aria-label", "第 " + n + " 轮");
+    byId("rounds").append(step);
+    const column = document.createElement("li");
+    const value = document.createElement("output");
+    value.value = active(n).length;
+    setColumn(column, active(n).length, 3);
+    column.append(value, "第" + n + "轮");
+    byId("columns").append(column);
+  }
+  function showRound(round) {
+    current = round;
+    byId("prev").disabled = round === 1;
+    byId("next").disabled = round === rounds;
+    for (const list of [byId("rounds"), byId("columns")]) {
+      list.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      list.children[round - 1].setAttribute("aria-current", "step");
+    }
+    setCursor(byId("lanes"), round - .5, rounds);
+    const names = group => group.map(r => r.name).join("、") || "无";
+    byId("waiting").textContent = names(requests.filter(r => r.start > round));
+    byId("running").textContent = names(active(round));
+    byId("done").textContent = names(requests.filter(r => r.end < round));
+  }
+  byId("prev").onclick = () => showRound(current - 1);
+  byId("next").onclick = () => showRound(current + 1);
+  showRound(current);
+</script>
+</body>
+</html>
