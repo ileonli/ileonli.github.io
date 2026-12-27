@@ -3,10 +3,11 @@
   color-scheme: light dark;
   --surface: light-dark(#fff, #1c1c1c);
   --surface-muted: light-dark(#f6f6f6, #2a2a2a);
-  --text: light-dark(#171717, #f5f5f5);
-  --muted: light-dark(#636363, #b2b2b2);
+  /* 对应 PaperMod 的 --content 和 --secondary。 */
+  --text: light-dark(#1f1f1f, #c4c4c5);
+  --muted: light-dark(#6c6c6c, #9b9c9d);
   --border: light-dark(#e5e5e5, #3d3d3d);
-  --primary: var(--text);
+  --primary: light-dark(#171717, #f5f5f5);
   --on-primary: var(--surface);
   --accent: light-dark(#187764, #6acdb8);
   --radius: 8px;
@@ -21,9 +22,9 @@
   --metric-size: 24px;
   --metric-line: 30px;
   /* iframe 无法继承文章排版，和站点的 body、.post-content 保持一致。 */
-  --font: system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, segoe ui, Roboto, Oxygen, Ubuntu, Cantarell, open sans, helvetica neue, sans-serif;
   --body-size: 16px;
-  --body-line: 1.85;
+  --body-line: 1.8;
   --title-size: var(--body-size);
   --title-line: 24px;
   --label-size: 13px;
@@ -56,7 +57,6 @@ body {
   background: transparent;
   color: var(--text);
   font: 400 var(--body-size)/var(--body-line) var(--font);
-  -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -165,7 +165,7 @@ button.ui-badge { min-height: 32px; }
   outline-offset: 1px;
 }
 .ui-badge:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-.ui-note { color: var(--muted); font-size: var(--body-size); line-height: var(--body-line); }
+.ui-note { font-size: var(--body-size); line-height: var(--body-line); }
 summary { cursor: pointer; color: var(--muted); font-size: var(--label-size); line-height: var(--label-line); }
 summary:hover { color: var(--text); }
 details[open] > summary { margin-bottom: var(--inline); }
@@ -345,6 +345,7 @@ a.ui-button { text-decoration: none; }
 .ui-heatmap th { font-size: var(--caption-size); line-height: var(--caption-line); font-weight: 500; color: var(--muted); }
 .ui-heatmap td {
   height: 28px;
+  color: var(--primary);
   font-size: var(--label-size);
   line-height: var(--label-line);
   padding: 0;
