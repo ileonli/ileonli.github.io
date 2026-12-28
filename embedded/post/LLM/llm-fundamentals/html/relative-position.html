@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>不同句子中的相对位置</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<main class=ui-card>
+  <header class=ui-inline data-between>
+    <h1>我都在喜欢的前一位</h1>
+    <span class=ui-caption>位置编号从 0 开始</span>
+  </header>
+  <div class=ui-metrics data-columns=2 data-compare>
+    <section class=ui-stack>
+      <h2 class=ui-center>我喜欢你</h2>
+      <div class=ui-sequence data-grid aria-label=我喜欢你>
+        <span class=ui-pair><span class=ui-badge data-token data-done>我</span><span class=ui-caption>0</span></span>
+        <span class=ui-pair><span class=ui-badge data-token data-done>喜欢</span><span class=ui-caption>1</span></span>
+        <span class=ui-pair><span class=ui-badge data-token>你</span><span class=ui-caption>2</span></span>
+      </div>
+    </section>
+    <section class=ui-stack>
+      <h2 class=ui-center>张三，我喜欢你</h2>
+      <div class=ui-sequence data-grid aria-label=张三，我喜欢你>
+        <span class=ui-pair><span class=ui-badge data-token>张三</span><span class=ui-caption>0</span></span>
+        <span class=ui-pair><span class=ui-badge data-token><span data-punctuation>，</span></span><span class=ui-caption>1</span></span>
+        <span class=ui-pair><span class=ui-badge data-token data-done>我</span><span class=ui-caption>2</span></span>
+        <span class=ui-pair><span class=ui-badge data-token data-done>喜欢</span><span class=ui-caption>3</span></span>
+        <span class=ui-pair><span class=ui-badge data-token>你</span><span class=ui-caption>4</span></span>
+      </div>
+    </section>
+  </div>
+</main>
+<script type=module>
+  import { tokenTone } from "/ui/tokens.js";
+  for (const token of document.querySelectorAll("[data-token]")) {
+    token.dataset.tone = tokenTone(token.textContent);
+  }
+</script>
+</body>
+</html>

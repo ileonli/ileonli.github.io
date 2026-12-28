@@ -9,72 +9,86 @@
 <body>
 <figure class=ui-card>
   <figcaption class=ui-inline data-between>
-    <h1>位置 2 的二维编码</h1>
+    <h1>前两个数各加多少？</h1>
     <div class="ui-inline ui-caption">
       <span class=ui-inline>
         <svg width=16 height=12 data-tone=cyan aria-hidden=true>
           <path d="M0 6H16" stroke="var(--fill)" stroke-width=2.5 />
-        </svg>第 0 维 sin(pos)
+        </svg>第 0 维 sin(p)
       </span>
       <span class=ui-inline>
         <svg width=16 height=12 data-tone=orange aria-hidden=true>
           <path d="M0 6H16" stroke="var(--fill)" stroke-width=2.5 stroke-dasharray="6 4" />
-        </svg>第 1 维 cos(pos)
+        </svg>第 1 维 cos(p)
       </span>
     </div>
   </figcaption>
-  <svg class=ui-diagram height=222 role=img aria-label="在位置 2 处，蓝色实线上的正弦值约为 0.9093，橙色虚线上的余弦值约为负 0.4161。">
-    <svg x="9%" width="87%" overflow=visible>
+  <svg class=ui-diagram height=242 role=img aria-label="正弦和余弦的两个完整周期。在 0、2π 和 4π 处，正弦值都是 0，余弦值都是 1。">
+    <svg x="10%" y=20 width="85%" overflow=visible>
       <text class=hint x=-14 y=16>1</text>
       <text class=hint x=-14 y=104>0</text>
       <text class=hint x=-14 y=192>−1</text>
       <line class=group x2="100%" y1=12 y2=12 />
       <line class=edge x2="100%" y1=100 y2=100 />
       <line class=group x2="100%" y1=188 y2=188 />
-      <line class=edge y1=12 y2=188 />
-      <text class=hint y=212>0</text>
-      <text class=hint x="16.667%" y=212>1</text>
-      <text class=hint x="50%" y=212>3</text>
-      <text class=hint x="66.667%" y=212>4</text>
-      <text class=hint x="83.333%" y=212>5</text>
-      <text class=hint x="100%" y=212>6</text>
-      <svg y=12 height=176 viewBox="0 -1 240 2" preserveAspectRatio=none overflow=visible fill=none stroke-width=2.5>
+      <g id=ticks></g>
+      <svg y=12 height=176 viewBox="0 -1 480 2" preserveAspectRatio=none overflow=visible fill=none stroke-width=2.5>
         <path class=accent data-tone=cyan vector-effect=non-scaling-stroke />
         <path class=accent data-tone=orange vector-effect=non-scaling-stroke stroke-dasharray="7 4" />
       </svg>
-      <svg x="33.333%" overflow=visible>
+      <g id=repeat>
         <line class=edge y1=5 y2=194 stroke-dasharray="4 3" />
-        <text class=title y=213>2</text>
-        <g data-tone=cyan>
-          <circle fill="var(--fill)" r=5 stroke="var(--surface)" stroke-width=1.5 />
-          <text class="label title" x=40 y=4></text>
-        </g>
-        <g data-tone=orange>
-          <circle fill="var(--fill)" r=5 stroke="var(--surface)" stroke-width=1.5 />
-          <text class="label title" x=-35 y=14></text>
-        </g>
+        <circle data-tone=cyan cy=100 r=5 fill="var(--fill)" stroke="var(--surface)" stroke-width=1.5 />
+        <circle data-tone=orange cy=12 r=5 fill="var(--fill)" stroke="var(--surface)" stroke-width=1.5 />
+      </g>
+      <use href="#repeat" x="50%"/>
+      <use href="#repeat" x="100%"/>
+      <text class=title y=-5>0</text>
+      <text class=title x="50%" y=-5>2π</text>
+      <text class=title x="100%" y=-5>4π</text>
+      <svg id=cursor overflow=visible>
+        <line class=edge y1=12 y2=188 />
+        <circle data-tone=cyan r=4 fill="var(--surface)" stroke="var(--fill)" stroke-width=2 />
+        <circle data-tone=orange r=4 fill="var(--surface)" stroke="var(--fill)" stroke-width=2 />
       </svg>
     </svg>
   </svg>
-  <div class="ui-legend ui-detail">
-    <span>P[2] = [sin(2), cos(2)]</span>
-    <span>≈ [<span class=ui-badge data-tone=cyan></span>, <span class=ui-badge data-tone=orange></span>]</span>
+  <div class="ui-inline ui-detail" data-between>
+    <fieldset class=ui-choice aria-label=Token位置>
+      <label><input type=radio name=pos value=0>0</label>
+      <label><input type=radio name=pos value=2>2</label>
+      <label><input type=radio name=pos value=6 checked>6</label>
+      <label><input type=radio name=pos value=12>12</label>
+    </fieldset>
+    <output><span id=position></span> [<span class=ui-badge data-tone=cyan></span>, <span class=ui-badge data-tone=orange></span>]</output>
   </div>
 </figure>
 <script>
-  const markers = document.querySelectorAll("g[data-tone]");
+  const end = 4 * Math.PI;
+  const x = p => `${100 * p / end}%`;
+  const functions = [Math.sin, Math.cos];
+  const cursor = document.getElementById("cursor");
+  const markers = cursor.querySelectorAll("circle");
   const values = document.querySelectorAll(".ui-badge");
+  document.getElementById("ticks").innerHTML = Array.from({ length: 7 }, (_, i) =>
+    `<text class="hint" x="${x(2 * i)}" y="212">${2 * i}</text>`).join("");
   document.querySelectorAll(".accent").forEach((curve, j) => {
-    const fn = j === 0 ? Math.sin : Math.cos;
-    const points = Array.from({ length: 241 }, (_, x) => `${x},${-fn(x / 40)}`);
+    const points = Array.from({ length: 481 }, (_, i) => `${i},${-functions[j](end * i / 480)}`);
     curve.setAttribute("d", "M" + points.join("L"));
-
-    const value = fn(2);
-    markers[j].setAttribute("transform", `translate(0 ${100 - 88 * value})`);
-    const number = value.toFixed(4).replace("-", "−");
-    markers[j].querySelector("text").textContent = number;
-    values[j].textContent = number;
   });
+
+  function render() {
+    const p = Number(document.querySelector("input:checked").value);
+    cursor.setAttribute("x", x(p));
+    document.getElementById("position").textContent = `位置 ${p} 加上`;
+    functions.forEach((fn, i) => {
+      const value = fn(p);
+      markers[i].setAttribute("cy", 100 - 88 * value);
+      values[i].textContent = value.toFixed(p === 0 ? 0 : 4).replace("-", "−");
+    });
+  }
+  document.querySelector(".ui-choice").onchange = render;
+  render();
 </script>
 </body>
 </html>

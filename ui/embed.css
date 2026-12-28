@@ -286,6 +286,7 @@ a.ui-button { text-decoration: none; }
 .ui-slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--inline) var(--inset); align-items: center; }
 .ui-slider, .ui-checklist { font-size: var(--label-size); line-height: var(--label-line); }
 .ui-inline > output:not(.ui-caption) { font-size: var(--label-size); line-height: var(--label-line); font-weight: 500; }
+.ui-inline > output.ui-metrics { flex: 1 1 500px; gap: var(--cell); font-size: var(--caption-size); }
 .ui-slider output, .ui-bars output, .ui-columns output { font-weight: 500; }
 .ui-slider input { grid-column: 1 / -1; width: 100%; margin: 0; }
 .ui-slider label { color: var(--muted); }
@@ -647,6 +648,7 @@ html:has(.ui-gallery) { background: var(--surface-muted); scroll-padding-top: 60
   .ui-metrics[data-compare] > :last-child { padding: var(--section) 0 0; border: 0; border-top: 1px solid var(--border); }
   .ui-metrics[data-columns="3"] { gap: var(--inline); }
   .ui-metrics[data-columns="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-inline > output.ui-metrics[data-columns="4"] { grid-template-columns: 1.2fr 1fr; }
   .ui-inline[data-even], .ui-sequence { gap: var(--cell); }
   .ui-badge[data-token] { padding-inline: var(--inline); }
   .ui-sequence .ui-badge[data-token] { padding-inline: 2px; }

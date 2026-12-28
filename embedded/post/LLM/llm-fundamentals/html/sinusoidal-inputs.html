@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>四组正弦和余弦如何表示位置</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<figure class=ui-card>
+  <figcaption class=ui-inline data-between>
+    <h1>8 维位置编码</h1>
+    <button class=ui-button data-primary id=next>下一步</button>
+  </figcaption>
+  <div class=ui-sequence id=tokens></div>
+  <div class=ui-metrics data-columns=4 id=dials></div>
+  <div class="ui-inline ui-detail">
+    <strong>位置向量</strong>
+    <output class="ui-note ui-metrics ui-center" data-columns=4 id=vector aria-label=八维位置向量></output>
+  </div>
+</figure>
+<template id=dial>
+  <div class="ui-stack ui-center" data-tight>
+    <span class=ui-caption></span>
+    <svg class=ui-diagram viewBox="-54 -54 108 108" height=108 aria-hidden=true>
+      <circle class=group r=46 />
+      <path class=node />
+      <path class=edge d="M0 -46V-42 M0 46V42 M-46 0H-42 M46 0H42 M23 -40L21 -36 M40 -23L36 -21 M40 23L36 21 M23 40L21 36 M-23 40L-21 36 M-40 23L-36 21 M-40 -23L-36 -21 M-23 -40L-21 -36" />
+      <path class=group d="M-46 0H46M0 -46V46" />
+      <path class=edge stroke-dasharray="3 3" d="M0 0V-46" />
+      <path class=accent stroke-width=3 stroke-linejoin=round d="M0 0V-46M-4 -38L0 -46L4 -38" fill=none />
+      <circle r=3 fill="var(--text)" />
+    </svg>
+    <div class=ui-inline data-even>
+      <span class=ui-badge></span>
+      <span class=ui-badge></span>
+    </div>
+  </div>
+</template>
+<script type=module>
+  import { tokenTone } from "/ui/tokens.js";
+
+  const $ = id => document.getElementById(id);
+  const format = n => String(Number(n.toFixed(4))).replace("-", "−");
+  const words = ["我", "喜欢", "你", "，", "你", "喜欢", "我"];
+  const buttons = words.map((word, pos) => {
+    const pair = document.createElement("span");
+    pair.className = "ui-pair";
+    pair.innerHTML = `<button class=ui-badge data-token data-tone=${tokenTone(word)}
+      aria-label="位置 ${pos} 的${word === "，" ? "逗号" : word}">${word === "，" ? "<span data-punctuation>，</span>" : word}</button>
+      <span class=ui-caption>${pos}</span>`;
+    $("tokens").append(pair);
+    const button = pair.querySelector("button");
+    button.onclick = () => show(pos);
+    return button;
+  });
+
+  const dials = ["cyan", "orange", "green", "purple"].map((tone, i) => {
+    const step = 1 / 10000 ** (2 * i / 8);
+    const dial = $("dial").content.firstElementChild.cloneNode(true);
+    dial.dataset.tone = tone;
+    dial.querySelector(".ui-caption").textContent = `每步 ${step} 弧度`;
+    $("dials").append(dial);
+    const hand = dial.querySelector(".accent");
+    const sweep = dial.querySelector(".node");
+    const [horizontal, vertical] = dial.querySelectorAll(".ui-badge");
+    const pair = document.createElement("strong");
+    pair.dataset.tone = tone;
+    $("vector").append(pair);
+    return pos => {
+      const angle = pos * step;
+      const x = Math.sin(angle), y = Math.cos(angle);
+      hand.setAttribute("transform", `rotate(${angle * 180 / Math.PI})`);
+      sweep.setAttribute("d", `M0 0V-46A46 46 0 ${angle > Math.PI ? 1 : 0} 1 ${46*x} ${-46*y}Z`);
+      horizontal.textContent = format(x);
+      vertical.textContent = format(y);
+      pair.textContent = `${i === 0 ? "[" : ""}${horizontal.textContent}, ${vertical.textContent}${i === 3 ? "]" : ","}`;
+    };
+  });
+
+  let current = 0;
+  function show(pos) {
+    current = pos;
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", i === pos));
+    dials.forEach(draw => draw(pos));
+    $("next").textContent = pos === words.length - 1 ? "回到起点" : "下一步";
+  }
+
+  $("next").onclick = () => show((current + 1) % words.length);
+  show(current);
+</script>
+</body>
+</html>

@@ -98,7 +98,20 @@
       </figure>
     </section>
   </div>
-  <p class="ui-detail ui-caption">图中只计算<strong>我</strong>的向量。位置向量是示例值，按编号或相对位置查表得到。以位置 0 为例，逐项相加得到 [2 + 0, 1 + 1] = [2, 2]。</p>
+  <section class="ui-stack ui-detail" data-tight>
+    <header class=ui-inline data-between>
+      <h2>喜欢对我的注意力分数</h2>
+      <span class=ui-caption>缩放和掩码前的点积</span>
+    </header>
+    <table class="ui-table ui-center">
+      <thead><tr><th>句子</th><th>未编码</th><th>绝对位置</th><th>相对位置</th></tr></thead>
+      <tbody>
+        <tr><td>我喜欢你</td><td>4</td><td data-highlight>7</td><td data-highlight>3</td></tr>
+        <tr><td>你喜欢我</td><td>4</td><td data-highlight>3</td><td data-highlight>5</td></tr>
+      </tbody>
+    </table>
+    <p class=ui-caption>本例中，只有绝对位置编码会改变<strong>喜欢</strong>的 Q，得到 [1, 2] + [0.5, 0] = [1.5, 2]。</p>
+  </section>
 </main>
 <script type=module>
   import { tokenTone } from "/ui/tokens.js";
