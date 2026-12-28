@@ -10,11 +10,11 @@
 <main class=ui-card>
   <h1>一次 INSERT 的写入流程</h1>
   <ol class=ui-workflow>
-    <li><strong>INSERT</strong><span class=ui-caption>接收批量数据</span></li>
-    <li><strong>Partition</strong><span class=ui-caption>按 PARTITION BY 拆分数据</span></li>
-    <li><strong>Sort</strong><span class=ui-caption>按 ORDER BY 排序</span></li>
-    <li><strong>Index</strong><span class=ui-caption>建立稀疏索引与 Mark 并压缩数据</span></li>
-    <li><strong>Part</strong><span class=ui-caption>生成新的数据片段</span></li>
+    <li><strong data-tone=slate>INSERT</strong><span class=ui-caption>接收批量数据</span></li>
+    <li><strong data-tone=cyan>Partition</strong><span class=ui-caption>按 PARTITION BY 拆分数据</span></li>
+    <li><strong data-tone=cyan>Sort</strong><span class=ui-caption>按 ORDER BY 排序</span></li>
+    <li><strong data-tone=cyan>Index</strong><span class=ui-caption>建立稀疏索引与 Mark 并压缩数据</span></li>
+    <li><strong data-tone=orange>Part</strong><span class=ui-caption>生成新的数据片段</span></li>
   </ol>
 </main>
 </body>

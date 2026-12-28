@@ -1,123 +1,110 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang=zh-CN>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>多头注意力（Multi-Head Attention）</title>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>多头注意力</title>
 <link rel=stylesheet href=/ui/embed.css>
 </head>
 <body>
 <main class=ui-card>
-  <div class=ui-inline data-between>
+  <header class=ui-inline data-between>
     <h1>多头注意力</h1>
-    <span class=ui-caption>2 个头 · 每头 4 维</span>
-  </div>
-  <svg class=ui-diagram data-flow height="428" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
-    <title id="diagram-title">多头自注意力计算流程</title>
-    <desc id="diagram-desc">输入 n 乘 8 的序列向量，通过两组独立的查询、键和值投影形成两个注意力头。每头维度为 4，分别执行缩放点积注意力，然后将输出拼接并进行线性投影，得到 n 乘 8 的输出向量。</desc>
+    <span class=ui-caption>4 个 Token · 每头 4 维</span>
+  </header>
+
+  <svg class=ui-diagram data-flow height="422" role="img" aria-labelledby="title" aria-describedby="desc">
+    <title id="title">两个注意力头的并行计算与拼接</title>
+    <desc id="desc">两个头分别把同一份 4 × 8 的输入 X 投影为各自的 Q、K、V。每个头通过缩放点积注意力得到一个 4 × 4 的矩阵。将两个矩阵按列拼接，再做线性投影，得到 4 × 8 的输出 Y。</desc>
     <defs>
-      <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-        <path d="M 0 1 L 9 5 L 0 9 Z"/>
+      <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 8 4 0 8Z"/>
       </marker>
+
+      <!-- 每行对应一个 Token，每列对应一维特征。 -->
+      <g id="row" class="ui-diagram" data-matrix>
+        <rect class="node" width="12" height="8" rx="2"/>
+        <rect class="node" x="15" width="12" height="8" rx="2"/>
+        <rect class="node" x="30" width="12" height="8" rx="2"/>
+        <rect class="node" x="45" width="12" height="8" rx="2"/>
+      </g>
+      <g id="matrix" class="ui-diagram" data-matrix transform="translate(-28.5 0)">
+        <use href="#row" data-muted/>
+        <use href="#row" y="11"/>
+        <use href="#row" y="22" data-muted/>
+        <use href="#row" y="33" data-muted/>
+      </g>
+      <g id="full">
+        <use href="#matrix" x="-30"/>
+        <use href="#matrix" x="30"/>
+      </g>
+
+      <g id="head" class="ui-diagram" data-flow>
+        <rect class="node" x="3%" y="110" width="29%" height="52" rx="8"/>
+        <rect class="node" x="35.5%" y="110" width="29%" height="52" rx="8"/>
+        <rect class="node" x="68%" y="110" width="29%" height="52" rx="8"/>
+        <g class="edge">
+          <line x1="17.5%" x2="17.5%" y1="162" y2="174"/>
+          <line x1="82.5%" x2="82.5%" y1="162" y2="174"/>
+          <line x1="17.5%" x2="82.5%" y1="174" y2="174"/>
+          <line x1="50%" x2="50%" y1="162" y2="187" marker-end="url(#arrow)"/>
+        </g>
+        <text x="50%" y="204">缩放点积注意力</text>
+        <use href="#matrix" x="50%" y="224"/>
+      </g>
     </defs>
 
-    <!-- Shared input -->
-    <text x="50%" y="20" class="title">输入序列 X</text>
-    <text x="50%" y="36" class="hint">n × 8</text>
+    <text class="title" x="50%" dx="-94" y="23">输入 X</text>
+    <use href="#full" x="50%" y="2" data-tone=slate />
+    <text class="hint" x="50%" dx="94" y="23">4 × 8</text>
     <g class="edge">
-      <line x1="50%" y1="48" x2="50%" y2="61"/>
-      <line x1="25%" y1="61" x2="75%" y2="61"/>
-      <line x1="25%" y1="61" x2="25%" y2="75"/>
-      <line x1="75%" y1="61" x2="75%" y2="75"/>
+      <line x1="50%" x2="50%" y1="48" y2="58"/>
+      <line x1="25%" x2="75%" y1="58" y2="58"/>
+      <line x1="25%" x2="25%" y1="58" y2="74" marker-end="url(#arrow)"/>
+      <line x1="75%" x2="75%" y1="58" y2="74" marker-end="url(#arrow)"/>
     </g>
 
-    <!-- Head 1 -->
-    <svg x="0%" width="50%" height="100%" data-tone=cyan>
-      <rect x="1.5%" y="75" width="97%" height="194" rx="8" class="group"/>
-      <text x="50%" y="91" class="title">Head 1</text>
-
-      <g class="edge">
-        <line x1="18%" y1="104" x2="82%" y2="104"/>
-        <line x1="18%" y1="104" x2="18%" y2="112"/>
-        <line x1="50%" y1="100" x2="50%" y2="112"/>
-        <line x1="82%" y1="104" x2="82%" y2="112"/>
-      </g>
-      <text x="18%" y="128">W<tspan baseline-shift="sub">Q1</tspan></text>
-      <text x="50%" y="128">W<tspan baseline-shift="sub">K1</tspan></text>
-      <text x="82%" y="128">W<tspan baseline-shift="sub">V1</tspan></text>
-      <g class="edge" marker-end="url(#arrow)">
-        <line x1="18%" y1="144" x2="18%" y2="156"/>
-        <line x1="50%" y1="144" x2="50%" y2="156"/>
-        <line x1="82%" y1="144" x2="82%" y2="156"/>
-      </g>
-
-      <rect x="4%" y="158" width="28%" height="38" rx="5" class="node"/>
-      <rect x="36%" y="158" width="28%" height="38" rx="5" class="node"/>
-      <rect x="68%" y="158" width="28%" height="38" rx="5" class="node"/>
-      <text x="18%" y="170" class="title">Q₁</text><text x="50%" y="170" class="title">K₁</text><text x="82%" y="170" class="title">V₁</text>
-      <text x="18%" y="186" class="hint">n × 4</text><text x="50%" y="186" class="hint">n × 4</text><text x="82%" y="186" class="hint">n × 4</text>
-      <g class="edge" marker-end="url(#arrow)">
-        <line x1="18%" y1="196" x2="18%" y2="212"/>
-        <line x1="50%" y1="196" x2="50%" y2="212"/>
-        <line x1="82%" y1="196" x2="82%" y2="212"/>
-      </g>
-
-      <text x="50%" y="233" class="title">缩放点积注意力</text>
-      <text x="50%" y="253" class="hint">n × 4</text>
+    <svg width="50%" height="100%" data-tone=cyan>
+      <use href="#head"/>
+      <text class="title" x="50%" y="91">注意力头 1</text>
+      <text class="title" x="17.5%" y="124">Q₁</text>
+      <text class="title" x="50%" y="124">K₁</text>
+      <text class="title" x="82.5%" y="124">V₁</text>
+      <text class="hint" x="17.5%" y="147">XW<tspan dy="-6">1</tspan><tspan dx="-7" dy="11">Q</tspan></text>
+      <text class="hint" x="50%" y="147">XW<tspan dy="-6">1</tspan><tspan dx="-7" dy="11">K</tspan></text>
+      <text class="hint" x="82.5%" y="147">XW<tspan dy="-6">1</tspan><tspan dx="-7" dy="11">V</tspan></text>
+    </svg>
+    <svg x="50%" width="50%" height="100%" data-tone=orange>
+      <use href="#head"/>
+      <text class="title" x="50%" y="91">注意力头 2</text>
+      <text class="title" x="17.5%" y="124">Q₂</text>
+      <text class="title" x="50%" y="124">K₂</text>
+      <text class="title" x="82.5%" y="124">V₂</text>
+      <text class="hint" x="17.5%" y="147">XW<tspan dy="-6">2</tspan><tspan dx="-7" dy="11">Q</tspan></text>
+      <text class="hint" x="50%" y="147">XW<tspan dy="-6">2</tspan><tspan dx="-7" dy="11">K</tspan></text>
+      <text class="hint" x="82.5%" y="147">XW<tspan dy="-6">2</tspan><tspan dx="-7" dy="11">V</tspan></text>
     </svg>
 
-    <!-- Head 2 -->
-    <svg x="50%" width="50%" height="100%" data-tone=green>
-      <rect x="1.5%" y="75" width="97%" height="194" rx="8" class="group"/>
-      <text x="50%" y="91" class="title">Head 2</text>
-
-      <g class="edge">
-        <line x1="18%" y1="104" x2="82%" y2="104"/>
-        <line x1="18%" y1="104" x2="18%" y2="112"/>
-        <line x1="50%" y1="100" x2="50%" y2="112"/>
-        <line x1="82%" y1="104" x2="82%" y2="112"/>
-      </g>
-      <text x="18%" y="128">W<tspan baseline-shift="sub">Q2</tspan></text>
-      <text x="50%" y="128">W<tspan baseline-shift="sub">K2</tspan></text>
-      <text x="82%" y="128">W<tspan baseline-shift="sub">V2</tspan></text>
-      <g class="edge" marker-end="url(#arrow)">
-        <line x1="18%" y1="144" x2="18%" y2="156"/>
-        <line x1="50%" y1="144" x2="50%" y2="156"/>
-        <line x1="82%" y1="144" x2="82%" y2="156"/>
-      </g>
-
-      <rect x="4%" y="158" width="28%" height="38" rx="5" class="node"/>
-      <rect x="36%" y="158" width="28%" height="38" rx="5" class="node"/>
-      <rect x="68%" y="158" width="28%" height="38" rx="5" class="node"/>
-      <text x="18%" y="170" class="title">Q₂</text><text x="50%" y="170" class="title">K₂</text><text x="82%" y="170" class="title">V₂</text>
-      <text x="18%" y="186" class="hint">n × 4</text><text x="50%" y="186" class="hint">n × 4</text><text x="82%" y="186" class="hint">n × 4</text>
-      <g class="edge" marker-end="url(#arrow)">
-        <line x1="18%" y1="196" x2="18%" y2="212"/>
-        <line x1="50%" y1="196" x2="50%" y2="212"/>
-        <line x1="82%" y1="196" x2="82%" y2="212"/>
-      </g>
-
-      <text x="50%" y="233" class="title">缩放点积注意力</text>
-      <text x="50%" y="253" class="hint">n × 4</text>
-    </svg>
-
-    <!-- Concatenation and output projection -->
-    <g class="edge" marker-end="url(#arrow)">
-      <line x1="25%" y1="268" x2="25%" y2="296"/>
-      <line x1="75%" y1="268" x2="75%" y2="296"/>
+    <g class="edge">
+      <line x1="25%" x2="25%" y1="270" y2="282"/>
+      <line x1="75%" x2="75%" y1="270" y2="282"/>
+      <line x1="25%" x2="calc(50% - 30px)" y1="282" y2="282"/>
+      <line x1="calc(50% + 30px)" x2="75%" y1="282" y2="282"/>
+      <line x1="50%" x2="50%" transform="translate(-30 0)" y1="282" y2="296" marker-end="url(#arrow)"/>
+      <line x1="50%" x2="50%" transform="translate(30 0)" y1="282" y2="296" marker-end="url(#arrow)"/>
     </g>
-    <rect x="15%" y="298" width="70%" height="41" rx="6"/>
-    <text x="50%" y="311" class="title">Concat（拼接）</text>
-    <text x="50%" y="327" class="hint">n × 8</text>
+    <text class="title" x="50%" dx="-94" y="322">拼接</text>
+    <use href="#matrix" x="50%" y="302" transform="translate(-30 0)" data-tone=cyan />
+    <use href="#matrix" x="50%" y="302" transform="translate(30 0)" data-tone=orange />
+    <text class="hint" x="50%" dx="94" y="322">4 × 8</text>
 
-    <line x1="50%" y1="339" x2="50%" y2="351" class="edge" marker-end="url(#arrow)"/>
-    <text x="50%" y="368">Linear（输出投影 Wₒ）</text>
-
-    <line x1="50%" y1="383" x2="50%" y2="393" class="edge" marker-end="url(#arrow)"/>
-    <text x="50%" y="406" class="title">输出向量</text>
-    <text x="50%" y="420" class="hint">n × 8</text>
+    <line class="edge" x1="50%" x2="50%" y1="348" y2="373" marker-end="url(#arrow)"/>
+    <text x="50%" dx="60" y="361">输出投影 W<tspan baseline-shift="sub">O</tspan></text>
+    <text class="title" x="50%" dx="-94" y="400">输出 Y</text>
+    <use href="#full" x="50%" y="379" data-tone=slate />
+    <text class="hint" x="50%" dx="94" y="400">4 × 8</text>
   </svg>
-  <p class="ui-caption ui-center">n 表示序列长度，拼接后恢复为 8 维。</p>
+  <p class="ui-caption ui-center">高亮行对应第 2 个 Token。两个头各输出一个 4 维向量，拼接后得到一个 8 维向量。</p>
 </main>
 </body>
 </html>

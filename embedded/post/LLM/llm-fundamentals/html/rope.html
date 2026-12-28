@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>RoPE 分组旋转</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<main class=ui-card>
+  <header class=ui-inline data-between>
+    <h1>每个 Token 的 8 维 Q 向量</h1>
+    <span class=ui-caption>点选一行查看四组旋转</span>
+  </header>
+  <table class="ui-table ui-center" aria-label=旋转前的向量>
+    <thead><tr>
+      <th>Token</th><th>位置</th>
+      <th>1–2 维</th><th>3–4 维</th><th>5–6 维</th><th>7–8 维</th>
+    </tr></thead>
+    <tbody id=inputs></tbody>
+  </table>
+  <section class="ui-stack ui-detail">
+    <header class=ui-inline data-between>
+      <h2 id=selection aria-live=polite></h2>
+      <div class="ui-inline ui-caption">
+        <svg width=19 height=12 aria-hidden=true data-tone=orange>
+          <path d="M0 6H11" stroke="var(--fill)" stroke-width=2 stroke-dasharray="4 3"/>
+          <circle cx=14 cy=6 r=3 stroke="var(--fill)" stroke-width=2 fill=none />
+        </svg>旋转前
+        <svg width=19 height=12 aria-hidden=true data-tone=cyan>
+          <path d="M0 6H17M10 1L17 6L10 11" stroke="var(--fill)" stroke-width=2 fill=none />
+        </svg>旋转后
+      </div>
+    </header>
+    <div class=ui-metrics data-columns=4 id=groups></div>
+    <p class="ui-caption ui-center">转角（弧度）= 位置 × 每步转角。蓝色数对是旋转后的坐标。</p>
+  </section>
+  <footer class="ui-stack ui-detail">
+    <div class=ui-inline data-between>
+      <div class=ui-inline>
+        <span class=ui-caption>基数</span>
+        <fieldset class=ui-choice aria-label=频率基数 id=base>
+          <label><input type=radio name=base value=16 checked>16</label>
+          <label><input type=radio name=base value=10000>10000</label>
+        </fieldset>
+      </div>
+      <button class=ui-button data-primary id=replay>播放旋转</button>
+    </div>
+    <p class=ui-caption>在这个 8 维例子中，基数为 16 时，每组的转角是前一组的 1/2。换成 RoFormer 论文中的 10000，这个比例就变成 1/10。</p>
+  </footer>
+</main>
+
+<template id=group>
+  <figure class="ui-stack ui-center" data-tight>
+    <h3></h3>
+    <svg class=ui-diagram viewBox="-64 -64 128 128" height=128 aria-hidden=true>
+      <path class=group d="M-62 0H62M0 -62V62"/>
+      <circle class=group stroke-dasharray="3 3"/>
+      <path class=node data-tone=cyan />
+      <g data-tone=orange>
+        <line class=accent stroke-width=2.5 stroke-dasharray="5 3"/>
+        <circle class=accent r=4 fill=none stroke-width=2 />
+      </g>
+      <path class=accent data-tone=cyan stroke-width=3 stroke-linejoin=round fill=none />
+      <circle r=2.5 fill="var(--text)"/>
+    </svg>
+    <span class=ui-caption></span>
+    <span class=ui-badge data-cell data-tone=cyan></span>
+  </figure>
+</template>
+
+<script type=module>
+  import { tokenTone } from "/ui/tokens.js";
+
+  const tokens = [
+    { word: "我",   q: [1, 0,  0, 1,  1, 1, -1, 0] },
+    { word: "喜欢", q: [1, 0,  1, 1, -1, 0,  1, -1] },
+    { word: "你",   q: [1, 0,  1, -1, -1, 1, 0, -1] },
+  ];
+  const $ = id => document.getElementById(id);
+  const pair = (x, y, separator = ", ") => `[${x}${separator}${y}]`.replaceAll("-", "−");
+  const groups = Array.from({ length: 4 }, (_, i) => {
+    const figure = $("group").content.firstElementChild.cloneNode(true);
+    figure.querySelector("h3").textContent = `第 ${2 * i + 1}、${2 * i + 2} 维`;
+    $("groups").append(figure);
+    return figure;
+  });
+
+  let position = 2;
+  const rows = tokens.map(({ word, q }, m) => {
+    const row = $("inputs").insertRow();
+    row.dataset.selectable = "";
+    const button = document.createElement("button");
+    button.className = "ui-badge";
+    button.dataset.token = "";
+    button.dataset.tone = tokenTone(word);
+    button.textContent = word;
+    row.insertCell().append(button);
+    row.insertCell().textContent = m;
+    for (let i = 0; i < q.length; i += 2) row.insertCell().textContent = pair(q[i], q[i + 1], ",");
+    row.onclick = () => {
+      position = m;
+      render();
+    };
+    return { row, button };
+  });
+
+  let frame;
+  function render(play = false) {
+    cancelAnimationFrame(frame);
+    const { word, q } = tokens[position];
+    const base = Number($("base").querySelector(":checked").value);
+    rows.forEach(({ row, button }, m) => {
+      row.toggleAttribute("data-selected", m === position);
+      button.setAttribute("aria-pressed", m === position);
+    });
+    $("selection").textContent = `${word} · 位置 ${position}`;
+    $("replay").disabled = position === 0;
+    $("replay").textContent = position === 0 ? "无需旋转" : "播放旋转";
+
+    const rotations = groups.map((figure, i) => {
+      const x = q[2 * i], y = q[2 * i + 1];
+      const step = base ** (-2 * i / q.length);
+      const r = 40 * Math.hypot(x, y);
+      const start = -Math.atan2(y, x) * 180 / Math.PI;
+      figure.querySelector("circle.group").setAttribute("r", r);
+      figure.querySelector("g").setAttribute("transform", `rotate(${start})`);
+      figure.querySelector("line").setAttribute("x2", r - 4);
+      figure.querySelector("circle.accent").setAttribute("cx", r);
+      const arrow = figure.querySelector("path.accent");
+      arrow.setAttribute("d", `M0 0H${r}M${r - 8} -5L${r} 0L${r - 8} 5`);
+      const caption = figure.querySelector(".ui-caption");
+      const output = figure.querySelector(".ui-badge");
+      const sector = figure.querySelector(".node");
+
+      return progress => {
+        const angle = position * step * progress;
+        const cos = Math.cos(angle), sin = Math.sin(angle);
+        const u = x * cos - y * sin, v = x * sin + y * cos;
+        caption.textContent = progress === 1 ? `${position} × ${step} = ${angle}` : `${angle.toFixed(3)} 弧度`;
+        output.textContent = pair(u.toFixed(3), v.toFixed(3));
+        // SVG 的纵轴向下，数学坐标的逆时针旋转对应负角度。
+        arrow.setAttribute("transform", `rotate(${start - angle * 180 / Math.PI})`);
+        sector.setAttribute("d",
+          `M0 0L${40 * x} ${-40 * y}A${r} ${r} 0 0 0 ${40 * u} ${-40 * v}Z`);
+      };
+    });
+
+    const startTime = performance.now();
+    function draw() {
+      const progress = play ? Math.min((performance.now() - startTime) / 1400, 1) : 1;
+      rotations.forEach(rotate => rotate(progress));
+      if (progress < 1) frame = requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  $("base").onchange = () => render();
+  $("replay").onclick = () => render(true);
+  render();
+</script>
+</body>
+</html>

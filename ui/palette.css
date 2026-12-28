@@ -1,0 +1,25 @@
+:root {
+  --diagram-indigo: light-dark(#3369db, #82aaff);
+  --diagram-orange: light-dark(#e88136, #ffb363);
+  --diagram-slate: light-dark(#64748b, #a2b1c7);
+}
+
+/* 分类用浅底，条形与折线使用对应的实色。 */
+[data-tone=cyan], .mermaid .node { --fill: var(--diagram-indigo); }
+[data-tone=orange], .mermaid .node:has(> polygon) { --fill: var(--diagram-orange); }
+[data-tone=slate]   { --fill: var(--diagram-slate); }
+[data-tone=green]   { --fill: light-dark(#0c9a88, #42ceb8); }
+[data-tone=purple]  { --fill: light-dark(#8160cc, #b29af7); }
+[data-tone=red]     { --fill: light-dark(#d85355, #ff8c86); }
+[data-tone=magenta] { --fill: light-dark(#c44c8e, #ef8ac1); }
+[data-tone], .ui-badge[data-done], .mermaid .node {
+  --tint: light-dark(
+    color-mix(in srgb, var(--fill) 14%, var(--surface)),
+    color-mix(in srgb, var(--fill) 19%, var(--surface))
+  );
+  --outline: color-mix(in srgb, var(--fill) 42%, var(--surface));
+  --ink: light-dark(
+    color-mix(in srgb, var(--fill) 58%, var(--primary)),
+    color-mix(in srgb, var(--fill) 75%, var(--primary))
+  );
+}

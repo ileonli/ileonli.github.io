@@ -14,15 +14,11 @@
   </div>
   <div class=ui-stack data-tight>
     <span class=ui-caption>生成序列</span>
-    <div class=ui-inline id=sequence></div>
+    <div class=ui-inline data-even id=sequence></div>
   </div>
   <div class="ui-detail ui-stack" data-tight role=status aria-atomic=true>
-    <span class=ui-caption>本轮上下文 → 下一个 Token</span>
-    <div class=ui-inline>
-      <span id=context></span>
-      <span aria-hidden=true>→</span>
-      <strong id=latest></strong>
-    </div>
+    <span class=ui-caption id=caption></span>
+    <p><span id=context></span><span id=prediction> →&nbsp;<strong id=latest></strong></span></p>
   </div>
   <footer class=ui-inline>
     <button class=ui-button data-primary id="play" type="button" aria-pressed="false">播放</button>
@@ -36,6 +32,7 @@
 
   const prompt = "今天天气很";
   const predictions = ["好", "，", "我", "们", "出", "去", "玩", "吧", "。"];
+  const punctuation = { "，": "逗号", "。": "句号" };
   const $ = id => document.getElementById(id);
   let completed = 1;
   let timer = null;
@@ -45,8 +42,11 @@
     chip.className = "ui-badge";
     chip.dataset.token = "";
     chip.dataset.tone = tokenTone(value);
-    chip.textContent = value;
-    chip.setAttribute("aria-label", "第 " + (index + 1) + " 步，生成 " + value);
+    const glyph = document.createElement("span");
+    glyph.textContent = value;
+    if (punctuation[value]) glyph.dataset.punctuation = "";
+    chip.append(glyph);
+    chip.setAttribute("aria-label", "第 " + (index + 1) + " 步，生成 " + (punctuation[value] || value));
     chip.onclick = () => {
       pause();
       completed = index + 1;
@@ -65,8 +65,14 @@
   }
 
   function render() {
-    $("context").textContent = prompt + predictions.slice(0, completed - 1).join("");
-    $("latest").textContent = predictions[completed - 1];
+    const latest = predictions[completed - 1];
+    const done = completed === predictions.length;
+    const joined = done || Boolean(punctuation[latest]);
+    $("caption").textContent = done ? "生成结果" :
+      joined ? "本轮生成了" + punctuation[latest] : "本轮上下文 → 下一个 Token";
+    $("context").textContent = prompt + predictions.slice(0, joined ? completed : completed - 1).join("");
+    $("prediction").hidden = joined;
+    $("latest").textContent = latest;
     tokens.forEach((chip, i) => chip.setAttribute("aria-pressed", i === completed - 1));
     $("progress").textContent = completed + " / " + predictions.length + " Token";
     controls();

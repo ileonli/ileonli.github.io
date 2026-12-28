@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>Transformer 的前向传播</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<main class=ui-card>
+  <header class=ui-inline data-between>
+    <h1>Transformer 的前向传播</h1>
+    <span class=ui-caption>4 个 Token · 8 维 · 2 个注意力头</span>
+  </header>
+
+  <div class=ui-metrics data-columns=2 data-compare>
+    <section class=ui-stack>
+      <h2 class=ui-center>整体结构</h2>
+      <svg class=ui-diagram data-flow height="472" role="img" aria-labelledby="model">
+        <title id="model">词嵌入与位置嵌入相加，依次经过两个 Transformer Block、RMSNorm 和输出投影，得到每个位置的 logits。</title>
+        <defs>
+          <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 8 4 0 8Z"/>
+          </marker>
+          <g id="add" class="ui-diagram" data-flow>
+            <rect x="-13" y="-13" width="26" height="26" rx="13"/>
+            <text class="title" y="1">+</text>
+          </g>
+        </defs>
+
+        <text x="25%" y="12">Token ID</text>
+        <text x="75%" y="12">位置编号 0～3</text>
+        <g class="edge" marker-end="url(#arrow)">
+          <line x1="25%" x2="25%" y1="26" y2="45"/>
+          <line x1="75%" x2="75%" y1="26" y2="45"/>
+        </g>
+        <g data-tone=slate>
+          <rect class="node" x="2%" y="46" width="46%" height="52" rx="8"/>
+          <rect class="node" x="52%" y="46" width="46%" height="52" rx="8"/>
+          <text class="title" x="25%" y="62">词嵌入</text>
+          <text class="title" x="75%" y="62">位置嵌入</text>
+          <text class="hint" x="25%" y="84">4 × 8</text>
+          <text class="hint" x="75%" y="84">4 × 8</text>
+        </g>
+        <g class="edge">
+          <line x1="25%" x2="25%" y1="98" y2="128"/>
+          <line x1="75%" x2="75%" y1="98" y2="128"/>
+          <line x1="25%" x2="calc(50% - 14px)" y1="128" y2="128" marker-end="url(#arrow)"/>
+          <line x1="75%" x2="calc(50% + 14px)" y1="128" y2="128" marker-end="url(#arrow)"/>
+        </g>
+        <use href="#add" x="50%" y="128"/>
+
+        <g class="edge" marker-end="url(#arrow)">
+          <line x1="50%" x2="50%" y1="141" y2="161"/>
+          <line x1="50%" x2="50%" y1="214" y2="235"/>
+          <line x1="50%" x2="50%" y1="288" y2="309"/>
+          <line x1="50%" x2="50%" y1="346" y2="367"/>
+          <line x1="50%" x2="50%" y1="420" y2="441"/>
+        </g>
+        <g data-tone=cyan>
+          <rect class="node" x="10%" y="162" width="80%" height="52" rx="8"/>
+          <text class="title" x="50%" y="178">Transformer Block 1</text>
+          <text class="hint" x="50%" y="200">4 × 8</text>
+          <rect class="node" x="10%" y="236" width="80%" height="52" rx="8"/>
+          <text class="title" x="50%" y="252">Transformer Block 2</text>
+          <text class="hint" x="50%" y="274">4 × 8</text>
+        </g>
+        <rect x="10%" y="310" width="80%" height="36" rx="8"/>
+        <text x="50%" y="328">RMSNorm</text>
+        <g data-tone=slate>
+          <rect class="node" x="10%" y="368" width="80%" height="52" rx="8"/>
+          <text class="title" x="50%" y="384">输出投影</text>
+          <text class="hint" x="50%" y="406">lm_head · 8 → 10000</text>
+        </g>
+        <text class="title" x="50%" y="458">logits · 4 × 10000</text>
+      </svg>
+    </section>
+
+    <section class=ui-stack>
+      <h2 class=ui-center>单个 Transformer Block</h2>
+      <svg class=ui-diagram data-flow height="472" role="img" aria-labelledby="block">
+        <title id="block">输入先经 RMSNorm 和多头因果自注意力，再与原输入相加。相加的结果经 RMSNorm 和前馈网络后，再与第一次相加的结果相加。输入和输出均为 4 × 8。</title>
+        <text x="44%" y="12">输入 · 4 × 8</text>
+        <g class="edge" marker-end="url(#arrow)">
+          <line x1="44%" x2="44%" y1="26" y2="45"/>
+          <line x1="44%" x2="44%" y1="82" y2="103"/>
+          <line x1="44%" x2="44%" y1="202" y2="221"/>
+          <line x1="44%" x2="44%" y1="248" y2="279"/>
+          <line x1="44%" x2="44%" y1="316" y2="337"/>
+          <line x1="44%" x2="44%" y1="390" y2="409"/>
+          <line x1="44%" x2="44%" y1="436" y2="445"/>
+        </g>
+        <rect x="2%" y="46" width="84%" height="36" rx="8"/>
+        <text x="44%" y="64">RMSNorm</text>
+        <g data-tone=cyan>
+          <rect class="node" x="2%" y="104" width="84%" height="98" rx="8"/>
+          <text class="title" x="44%" y="122">多头因果自注意力</text>
+          <text class="hint" x="44%" y="146">Q、K、V 联合投影 → 分头</text>
+          <text class="hint" x="44%" y="166">缩放点积 → 掩码 → Softmax</text>
+          <text class="hint" x="44%" y="186">加权求和 → 拼接 → 输出投影</text>
+        </g>
+        <g class="edge">
+          <line x1="44%" x2="96%" y1="31" y2="31"/>
+          <line x1="96%" x2="96%" y1="31" y2="235"/>
+          <line x1="96%" x2="calc(44% + 14px)" y1="235" y2="235" marker-end="url(#arrow)"/>
+        </g>
+        <text class="hint" x="73%" y="221">残差连接</text>
+        <use href="#add" x="44%" y="235"/>
+
+        <rect x="2%" y="280" width="84%" height="36" rx="8"/>
+        <text x="44%" y="298">RMSNorm</text>
+        <g data-tone=orange>
+          <rect class="node" x="2%" y="338" width="84%" height="52" rx="8"/>
+          <text class="title" x="44%" y="354">前馈网络</text>
+          <text class="hint" x="44%" y="376">8 → 32 → GELU → 8</text>
+        </g>
+        <g class="edge">
+          <line x1="44%" x2="96%" y1="264" y2="264"/>
+          <line x1="96%" x2="96%" y1="264" y2="423"/>
+          <line x1="96%" x2="calc(44% + 14px)" y1="423" y2="423" marker-end="url(#arrow)"/>
+        </g>
+        <text class="hint" x="73%" y="409">残差连接</text>
+        <use href="#add" x="44%" y="423"/>
+        <text class="title" x="44%" y="458">输出 · 4 × 8</text>
+      </svg>
+    </section>
+  </div>
+  <p class="ui-caption ui-center">图中省略了批次维度。假设词表大小为 10000，每个位置就会得到 10000 个分数。</p>
+</main>
+</body>
+</html>

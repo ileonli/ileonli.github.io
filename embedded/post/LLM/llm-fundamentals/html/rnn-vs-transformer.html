@@ -14,7 +14,7 @@
   </header>
 
   <div class=ui-metrics data-columns=2 data-compare>
-    <section class=ui-stack aria-labelledby="rnn-title">
+    <section class=ui-stack data-tone=cyan aria-labelledby="rnn-title">
       <div class=ui-inline data-between>
         <h2 id="rnn-title">RNN / LSTM</h2>
         <span class=ui-badge>串行处理</span>
@@ -25,7 +25,7 @@
             <path d="M0 0 L8 4 L0 8 Z"/>
           </marker>
         </defs>
-        <g>
+        <g data-tone=cyan>
           <rect x="3%" y="30" width="19%" height="34" rx="8"/>
           <rect x="28%" y="30" width="19%" height="34" rx="8"/>
           <rect x="53%" y="30" width="19%" height="34" rx="8"/>
@@ -44,7 +44,7 @@
           <line x1="47%" y1="47" x2="51.5%" y2="47"/>
           <line x1="72%" y1="47" x2="76.5%" y2="47"/>
         </g>
-        <g>
+        <g data-tone=slate>
           <rect x="1.5%" y="104" width="22%" height="30" rx="8"/>
           <rect x="26.5%" y="104" width="22%" height="30" rx="8"/>
           <rect x="51.5%" y="104" width="22%" height="30" rx="8"/>
@@ -64,7 +64,7 @@
       <p class=ui-note>后一个隐藏状态必须等待前一个隐藏状态计算完成。</p>
     </section>
 
-    <section class=ui-stack aria-labelledby="transformer-title">
+    <section class=ui-stack data-tone=orange aria-labelledby="transformer-title">
       <div class=ui-inline data-between>
         <h2 id="transformer-title">Transformer</h2>
         <span class=ui-badge>层内并行</span>
@@ -82,17 +82,17 @@
           <line class="edge accent" data-muted x1="62.5%" y1="104" x2="87.5%" y2="68"/>
           <line class="edge accent" x1="87.5%" y1="104" x2="87.5%" y2="68"/>
         </g>
-        <g>
-          <rect class="accent" x="3%" y="34" width="19%" height="34" rx="8"/>
-          <rect class="accent" x="28%" y="34" width="19%" height="34" rx="8"/>
-          <rect class="accent" x="53%" y="34" width="19%" height="34" rx="8"/>
-          <rect class="accent" x="78%" y="34" width="19%" height="34" rx="8"/>
+        <g data-tone=orange>
+          <rect x="3%" y="34" width="19%" height="34" rx="8"/>
+          <rect x="28%" y="34" width="19%" height="34" rx="8"/>
+          <rect x="53%" y="34" width="19%" height="34" rx="8"/>
+          <rect x="78%" y="34" width="19%" height="34" rx="8"/>
           <text class="label" x="12.5%" y="56">h₁</text>
           <text class="label" x="37.5%" y="56">h₂</text>
           <text class="label" x="62.5%" y="56">h₃</text>
           <text class="label" x="87.5%" y="56">h₄</text>
         </g>
-        <g>
+        <g data-tone=slate>
           <rect x="1.5%" y="104" width="22%" height="30" rx="8"/>
           <rect x="26.5%" y="104" width="22%" height="30" rx="8"/>
           <rect x="51.5%" y="104" width="22%" height="30" rx="8"/>

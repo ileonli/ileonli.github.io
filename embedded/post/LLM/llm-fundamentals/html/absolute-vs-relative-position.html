@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>绝对位置与相对位置</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<main class=ui-card>
+  <div class=ui-metrics data-columns=2 data-compare>
+    <section class=ui-stack>
+      <header class=ui-stack data-tight>
+        <h2>绝对位置</h2>
+        <p>从 0 开始，按词序编号。</p>
+      </header>
+      <figure class=ui-stack data-tight>
+        <div class=ui-inline data-even>
+          <span class=ui-pair><span class=ui-badge data-token data-done>我</span><strong>0</strong></span>
+          <span class=ui-pair><span class=ui-badge data-token>喜欢</span>1</span>
+          <span class=ui-pair><span class=ui-badge data-token>你</span>2</span>
+        </div>
+        <figcaption class="ui-stack ui-center" data-tight>
+          <span>我排第 1，编号是 0。</span>
+          <table class="ui-table ui-center">
+            <thead><tr><th>词向量</th><th></th><th>位置向量</th><th></th><th>输入向量</th></tr></thead>
+            <tbody><tr class=ui-mono><td>[2, 1]</td><td>+</td><td>[0, 1]</td><td>=</td><td data-highlight>[2, 2]</td></tr></tbody>
+          </table>
+        </figcaption>
+      </figure>
+      <figure class="ui-stack ui-detail" data-tight>
+        <div class=ui-inline data-even>
+          <span class=ui-pair><span class=ui-badge data-token>你</span>0</span>
+          <span class=ui-pair><span class=ui-badge data-token>喜欢</span>1</span>
+          <span class=ui-pair><span class=ui-badge data-token data-done>我</span><strong>2</strong></span>
+        </div>
+        <figcaption class="ui-stack ui-center" data-tight>
+          <span>我排第 3，编号是 2。</span>
+          <table class="ui-table ui-center">
+            <thead><tr><th>词向量</th><th></th><th>位置向量</th><th></th><th>输入向量</th></tr></thead>
+            <tbody><tr class=ui-mono><td>[2, 1]</td><td>+</td><td>[0, −1]</td><td>=</td><td data-highlight>[2, 0]</td></tr></tbody>
+          </table>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class=ui-stack>
+      <header class=ui-stack data-tight>
+        <h2>相对位置</h2>
+        <p>从<strong>喜欢</strong>出发，左为负，右为正。</p>
+      </header>
+      <figure class=ui-stack data-tight>
+        <div class=ui-inline data-even>
+          <span class=ui-badge data-token data-done>我</span>
+          <span class=ui-badge data-token>喜欢</span>
+          <span class=ui-badge data-token>你</span>
+        </div>
+        <svg class=ui-diagram height="29" aria-hidden="true">
+          <defs>
+            <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L8 4 L0 8 Z"/>
+            </marker>
+          </defs>
+          <g class="edge">
+            <line x1="50%" y1="3" x2="50%" y2="22"/>
+            <line x1="50%" y1="22" x2="16%" y2="22"/>
+            <line x1="16%" y1="22" x2="16%" y2="3" marker-end="url(#tip)"/>
+          </g>
+        </svg>
+        <figcaption class="ui-stack ui-center" data-tight>
+          <span>向左走 1 步就到我，记为 −1。</span>
+          <table class="ui-table ui-center">
+            <thead><tr><th>原始 K</th><th></th><th>位置向量</th><th></th><th>打分用的 K</th></tr></thead>
+            <tbody><tr class=ui-mono><td>[2, 1]</td><td>+</td><td>[−1, 0]</td><td>=</td><td data-highlight>[1, 1]</td></tr></tbody>
+          </table>
+        </figcaption>
+      </figure>
+      <figure class="ui-stack ui-detail" data-tight>
+        <div class=ui-inline data-even>
+          <span class=ui-badge data-token>你</span>
+          <span class=ui-badge data-token>喜欢</span>
+          <span class=ui-badge data-token data-done>我</span>
+        </div>
+        <svg class=ui-diagram height="29" aria-hidden="true">
+          <g class="edge">
+            <line x1="50%" y1="3" x2="50%" y2="22"/>
+            <line x1="50%" y1="22" x2="84%" y2="22"/>
+            <line x1="84%" y1="22" x2="84%" y2="3" marker-end="url(#tip)"/>
+          </g>
+        </svg>
+        <figcaption class="ui-stack ui-center" data-tight>
+          <span>向右走 1 步就到我，记为 +1。</span>
+          <table class="ui-table ui-center">
+            <thead><tr><th>原始 K</th><th></th><th>位置向量</th><th></th><th>打分用的 K</th></tr></thead>
+            <tbody><tr class=ui-mono><td>[2, 1]</td><td>+</td><td>[1, 0]</td><td>=</td><td data-highlight>[3, 1]</td></tr></tbody>
+          </table>
+        </figcaption>
+      </figure>
+    </section>
+  </div>
+  <p class="ui-detail ui-caption">图中只计算<strong>我</strong>的向量。位置向量是示例值，按编号或相对位置查表得到。以位置 0 为例，逐项相加得到 [2 + 0, 1 + 1] = [2, 2]。</p>
+</main>
+<script type=module>
+  import { tokenTone } from "/ui/tokens.js";
+  for (const token of document.querySelectorAll("[data-token]")) {
+    token.dataset.tone = tokenTone(token.textContent);
+  }
+</script>
+</body>
+</html>

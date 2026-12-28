@@ -1,4 +1,4 @@
-const tones = ["red", "orange", "green", "cyan", "purple", "magenta"];
+const tones = ["slate", "orange", "green", "purple", "cyan", "magenta"];
 
 export function tokenTone(text) {
   let hash = 2166136261;

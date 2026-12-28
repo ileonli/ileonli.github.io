@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>相对位置如何影响点积</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<figure class=ui-card>
+  <figcaption class=ui-inline data-between>
+    <h1>相对位置如何影响点积</h1>
+    <div class=ui-inline>
+      <span class=ui-inline><span class=ui-badge data-token>喜欢</span><code>Q=[1, 2]</code></span>
+      <span class=ui-inline><span class=ui-badge data-token>我</span><code>K=[2, 1]</code></span>
+    </div>
+  </figcaption>
+  <div class=ui-stack id=examples></div>
+  <div class="ui-inline ui-detail" data-between>
+    <fieldset class=ui-choice aria-label=计算方式>
+      <label><input type=radio name=mode>不加位置向量</label>
+      <label><input type=radio name=mode id=relative checked>加上位置向量</label>
+    </fieldset>
+    <output id=formula></output>
+  </div>
+</figure>
+<script type=module>
+  import { tokenTone } from "/ui/tokens.js";
+
+  const sentences = [
+    ["我", "喜欢", "你"],
+    ["张三", "，", "我", "喜欢", "你"],
+    ["你", "喜欢", "我"],
+  ];
+  const examples = document.getElementById("examples");
+  const relative = document.getElementById("relative");
+  const formula = document.getElementById("formula");
+
+  function render() {
+    const enabled = relative.checked;
+    examples.innerHTML = sentences.map((tokens, index) => {
+      const i = tokens.indexOf("喜欢");
+      const j = tokens.indexOf("我");
+      const offset = j - i;
+      const [x, y] = offset === -1 ? [-1, 0] : [1, 0];
+      const [kx, ky] = enabled ? [2 + x, 1 + y] : [2, 1];
+      const score = 1 * kx + 2 * ky;
+      const sequence = tokens.map((token, pos) => `
+        <span class=ui-pair>
+          <span class=ui-badge data-token ${pos === i || pos === j ? "data-done" : ""}>${token === "，" ? "<span data-punctuation>，</span>" : token}</span>
+          <span class=ui-caption>${pos}</span>
+        </span>`).join("");
+      return `
+        <section class="ui-metrics${index ? " ui-detail" : ""}" data-columns=2>
+          <div class=ui-sequence data-grid aria-label="${tokens.join("")}">${sequence}</div>
+          <table class="ui-table ui-center">
+            <thead><tr><th>位置差</th><th>位置向量</th><th>打分用的 K</th><th>点积</th></tr></thead>
+            <tbody><tr>
+              <td>${j} − ${i} = ${offset === -1 ? "−1" : "+1"}</td>
+              <td>${enabled ? `[${String(x).replace("-", "−")}, ${y}]` : "—"}</td>
+              <td>[${kx}, ${ky}]</td>
+              <td data-highlight>${score}</td>
+            </tr></tbody>
+          </table>
+        </section>`;
+    }).join("");
+    for (const token of document.querySelectorAll("[data-token]")) {
+      token.dataset.tone = tokenTone(token.textContent);
+    }
+    formula.textContent = enabled ? "点积 = Q · (K + R)" : "点积 = Q · K";
+  }
+
+  document.querySelector(".ui-choice").onchange = render;
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>词向量与位置向量逐维相加</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<figure class=ui-card>
+  <figcaption class=ui-inline data-between>
+    <h1>词向量与位置向量逐维相加</h1>
+    <span class=ui-caption>只展示 512 维中的前两维</span>
+  </figcaption>
+  <table class="ui-table ui-center">
+    <thead>
+      <tr><th>位置</th><th>Token</th><th>词向量</th><th></th><th>位置向量</th><th></th><th>输入向量</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>0</td><td><span class=ui-badge data-token>我</span></td>
+        <td>[2, 1]</td><td>+</td><td>[0, 1]</td><td>=</td><td data-highlight>[2, 2]</td>
+      </tr>
+      <tr>
+        <td>1</td><td><span class=ui-badge data-token>喜欢</span></td>
+        <td>[1, 2]</td><td>+</td><td>[0.5, 0]</td><td>=</td><td data-highlight>[1.5, 2]</td>
+      </tr>
+      <tr>
+        <td>2</td><td><span class=ui-badge data-token>你</span></td>
+        <td>[1, 3]</td><td>+</td><td>[0, −1]</td><td>=</td><td data-highlight>[1, 2]</td>
+      </tr>
+    </tbody>
+  </table>
+</figure>
+<script type=module>
+  import { tokenTone } from "/ui/tokens.js";
+  for (const token of document.querySelectorAll("[data-token]")) {
+    token.dataset.tone = tokenTone(token.textContent);
+  }
+</script>
+</body>
+</html>
