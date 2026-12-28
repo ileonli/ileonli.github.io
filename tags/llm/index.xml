@@ -6,10 +6,17 @@
     <description>Recent content in LLM on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Mon, 28 Dec 2026 19:21:50 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 20:33:26 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/tags/llm/index.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>大模型基础原理</title>
+      <title>大模型基础原理-推理与优化</title>
+      <link>https://blog.onebyte.win/post/llm/llm-inference/</link>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/post/llm/llm-inference/</guid>
+      <description>从逐步续写一句话出发，介绍推理时如何用 KV Cache 避免重复计算，以及 vLLM 如何按需分配缓存空间。</description>
+    </item>
+    <item>
+      <title>大模型基础原理-架构与训练</title>
       <link>https://blog.onebyte.win/post/llm/llm-fundamentals/</link>
       <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/post/llm/llm-fundamentals/</guid>

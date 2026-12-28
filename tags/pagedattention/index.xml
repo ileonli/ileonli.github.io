@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>PagedAttention on Leon Li</title>
+    <link>https://blog.onebyte.win/tags/pagedattention/</link>
+    <description>Recent content in PagedAttention on Leon Li</description>
+    <generator>Hugo</generator>
+    <language>zh</language>
+    <lastBuildDate>Mon, 28 Dec 2026 20:33:26 +0800</lastBuildDate>
+    <atom:link href="https://blog.onebyte.win/tags/pagedattention/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>大模型基础原理-推理与优化</title>
+      <link>https://blog.onebyte.win/post/llm/llm-inference/</link>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/post/llm/llm-inference/</guid>
+      <description>从逐步续写一句话出发，介绍推理时如何用 KV Cache 避免重复计算，以及 vLLM 如何按需分配缓存空间。</description>
+    </item>
+  </channel>
+</rss>

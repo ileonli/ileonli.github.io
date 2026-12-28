@@ -6,8 +6,29 @@
     <description>Recent content in Tags on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Mon, 28 Dec 2026 19:21:50 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 20:33:26 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/tags/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>KV Cache</title>
+      <link>https://blog.onebyte.win/tags/kv-cache/</link>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/kv-cache/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>LLM</title>
+      <link>https://blog.onebyte.win/tags/llm/</link>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/llm/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>PagedAttention</title>
+      <link>https://blog.onebyte.win/tags/pagedattention/</link>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/pagedattention/</guid>
+      <description></description>
+    </item>
     <item>
       <title>Agent</title>
       <link>https://blog.onebyte.win/tags/agent/</link>
@@ -27,13 +48,6 @@
       <link>https://blog.onebyte.win/tags/embedding/</link>
       <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/tags/embedding/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>LLM</title>
-      <link>https://blog.onebyte.win/tags/llm/</link>
-      <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
-      <guid>https://blog.onebyte.win/tags/llm/</guid>
       <description></description>
     </item>
     <item>

@@ -510,7 +510,14 @@ a.ui-button { text-decoration: none; }
   width: var(--section);
   color: var(--muted);
 }
-.ui-workflow strong[data-tone] { color: var(--ink); }
+.ui-workflow:has(> li[data-operator]) > li { grid-template-rows: auto auto 1fr; align-items: center; }
+.ui-workflow li[data-operator]:not(:last-child)::after {
+  content: attr(data-operator);
+  grid-row: 3;
+  color: var(--text);
+  font-weight: 600;
+}
+.ui-workflow strong[data-tone], .ui-note strong[data-tone] { color: var(--ink); }
 .ui-workflow li[aria-current=step] strong,
 .ui-workflow li[data-done] .ui-caption { color: var(--accent); }
 .ui-workflow[data-vertical] {
