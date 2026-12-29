@@ -9,16 +9,10 @@
 <body>
 <main class=ui-card>
   <header class=ui-inline data-between>
-    <h1>共同旋转前后的夹角和点积</h1>
-    <span class=ui-caption>虚线圆的半径为 √5</span>
+    <h1>共同旋转 2 弧度，夹角和点积不变</h1>
+    <span class=ui-caption>第二幅图中的虚线表示第一幅图中 Q 和 K 的方向</span>
   </header>
   <div class=ui-metrics data-columns=2 data-compare id=plots></div>
-  <div class="ui-slider ui-detail">
-    <label for=angle>第二幅图的共同旋转进度</label>
-    <output for=angle id=radians></output>
-    <input type=range id=angle min=0 max=2 step=0.01 value=2>
-  </div>
-  <p class=ui-caption>每后移一位，Q 和 K 都多转 1 弧度。两者的转角差始终为 −1 弧度，夹角 θ 约为 94.17°。</p>
 </main>
 
 <template id=plot>
@@ -28,7 +22,7 @@
       <line class=group x1="4%" x2="96%" y1="50%" y2="50%"/>
       <line class=group x1="50%" x2="50%" y1="2%" y2="98%"/>
       <svg x="50%" y="50%" overflow=visible>
-        <circle class=group r=80 stroke-dasharray="4 4"/>
+        <circle class=group r=80 />
         <path class=node data-tone=slate />
         <g>
           <path class=accent d="M0 0H80M71 -5L80 0L71 5" stroke-width=3 stroke-linejoin=round fill=none />
@@ -60,7 +54,6 @@
   import { tokenTone } from "/ui/tokens.js";
 
   const plots = document.getElementById("plots");
-  const slider = document.getElementById("angle");
   const format = (x, digits = 2) => String(Number(x.toFixed(digits))).replace("-", "−");
 
   function rotate(x, y, angle) {
@@ -68,7 +61,7 @@
     return [x * cos - y * sin, x * sin + y * cos];
   }
 
-  function makePlot(sentence) {
+  function makePlot(sentence, offset) {
     const figure = document.getElementById("plot").content.firstElementChild.cloneNode(true);
     plots.append(figure);
     figure.querySelector("h2").textContent = sentence;
@@ -76,45 +69,45 @@
     const angles = figure.querySelectorAll(".ui-caption");
     const coords = figure.querySelectorAll(".ui-badge");
     const theta = figure.querySelector("svg > text");
-    ["喜欢", "我"].forEach((word, i) => {
-      arrows[i].dataset.tone = coords[i].dataset.tone = tokenTone(word);
+    const q = rotate(1, 2, 1 + offset);
+    const k = rotate(2, 1, offset);
+    angles[0].textContent = `Q 转 ${1 + offset} 弧度`;
+    angles[1].textContent = `K 转 ${offset} 弧度`;
+
+    // SVG 纵轴向下，逆时针旋转时角度取负。
+    [q, k].forEach(([x, y], i) => {
+      const arrow = arrows[i];
+      arrow.dataset.tone = coords[i].dataset.tone = tokenTone(i === 0 ? "喜欢" : "我");
+      const angle = -Math.atan2(y, x) * 180 / Math.PI;
+      arrow.querySelector("path").setAttribute("transform", `rotate(${angle})`);
+      const label = arrow.querySelector("text");
+      label.setAttribute("x", 104 * x / Math.sqrt(5));
+      label.setAttribute("y", -104 * y / Math.sqrt(5));
+      coords[i].textContent = `[${format(x, 3)}, ${format(y, 3)}]`;
+
+      if (offset) {
+        // 两条旋转弧分别画在圆外和圆内，避免重叠。
+        const r = i === 0 ? 91 : 62;
+        const start = angle + offset * 180 / Math.PI;
+        arrow.insertAdjacentHTML("afterbegin", `
+          <path class="accent" fill="none" stroke-width="2" stroke-dasharray="5 4"
+                transform="rotate(${start})" d="M0 0H80"/>
+          <path class="accent" fill="none" stroke-width="1.6" stroke-linejoin="round"
+                transform="rotate(${angle})"
+                d="M${r * Math.cos(offset)} ${r * Math.sin(offset)}A${r} ${r} 0 0 0 ${r} 0m-4 7l4 -7 4 7"/>`);
+      }
     });
+    const r = 20 * Math.sqrt(5);
+    figure.querySelector(".node").setAttribute("d",
+      `M0 0L${20 * q[0]} ${-20 * q[1]}A${r} ${r} 0 0 1 ${20 * k[0]} ${-20 * k[1]}Z`);
+    theta.setAttribute("x", 7 * (q[0] + k[0]));
+    theta.setAttribute("y", -7 * (q[1] + k[1]));
 
-    return offset => {
-      const q = rotate(1, 2, 1 + offset);
-      const k = rotate(2, 1, offset);
-      angles[0].textContent = `Q 转 ${format(1 + offset)} 弧度`;
-      angles[1].textContent = `K 转 ${format(offset)} 弧度`;
-
-      // SVG 纵轴向下。箭头和夹角一起旋转，文字保持水平。
-      [q, k].forEach(([x, y], i) => {
-        const label = arrows[i].querySelector("text");
-        arrows[i].querySelector("path").setAttribute("transform", `rotate(${-Math.atan2(y, x) * 180 / Math.PI})`);
-        label.setAttribute("x", 96 * x / Math.sqrt(5));
-        label.setAttribute("y", -96 * y / Math.sqrt(5));
-        coords[i].textContent = `[${format(x, 3)}, ${format(y, 3)}]`;
-      });
-      const r = 20 * Math.sqrt(5);
-      figure.querySelector(".node").setAttribute("d",
-        `M0 0L${20 * q[0]} ${-20 * q[1]}A${r} ${r} 0 0 1 ${20 * k[0]} ${-20 * k[1]}Z`);
-      theta.setAttribute("x", 7 * (q[0] + k[0]));
-      theta.setAttribute("y", -7 * (q[1] + k[1]));
-
-      figure.querySelector("strong").textContent = format(q[0] * k[0] + q[1] * k[1]);
-    };
+    figure.querySelector("strong").textContent = format(q[0] * k[0] + q[1] * k[1]);
   }
 
-  const before = makePlot("我喜欢你");
-  const after = makePlot("张三，我喜欢你");
-  before(0);
-  function update() {
-    const progress = slider.value + " / 2 弧度";
-    document.getElementById("radians").value = progress;
-    slider.setAttribute("aria-valuetext", progress);
-    after(slider.valueAsNumber);
-  }
-  slider.oninput = update;
-  update();
+  makePlot("我喜欢你", 0);
+  makePlot("张三，我喜欢你", 2);
 </script>
 </body>
 </html>

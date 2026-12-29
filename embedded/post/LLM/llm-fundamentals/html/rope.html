@@ -35,18 +35,9 @@
     <div class=ui-metrics data-columns=4 id=groups></div>
     <p class="ui-caption ui-center">转角（弧度）= 位置 × 每步转角。蓝色数对是旋转后的坐标。</p>
   </section>
-  <footer class="ui-stack ui-detail">
-    <div class=ui-inline data-between>
-      <div class=ui-inline>
-        <span class=ui-caption>基数</span>
-        <fieldset class=ui-choice aria-label=频率基数 id=base>
-          <label><input type=radio name=base value=16 checked>16</label>
-          <label><input type=radio name=base value=10000>10000</label>
-        </fieldset>
-      </div>
-      <button class=ui-button data-primary id=replay>播放旋转</button>
-    </div>
-    <p class=ui-caption>在这个 8 维例子中，基数为 16 时，每组的转角是前一组的 1/2。换成 RoFormer 论文中的 10000，这个比例就变成 1/10。</p>
+  <footer class="ui-inline ui-detail" data-between>
+    <span class=ui-caption>基数为 10000，每组的角频率是前一组的 1/10。</span>
+    <button class=ui-button data-primary id=replay>播放旋转</button>
   </footer>
 </main>
 
@@ -86,6 +77,7 @@
     return figure;
   });
 
+  const base = 10000;
   let position = 2;
   const rows = tokens.map(({ word, q }, m) => {
     const row = $("inputs").insertRow();
@@ -109,7 +101,6 @@
   function render(play = false) {
     cancelAnimationFrame(frame);
     const { word, q } = tokens[position];
-    const base = Number($("base").querySelector(":checked").value);
     rows.forEach(({ row, button }, m) => {
       row.toggleAttribute("data-selected", m === position);
       button.setAttribute("aria-pressed", m === position);
@@ -120,7 +111,7 @@
 
     const rotations = groups.map((figure, i) => {
       const x = q[2 * i], y = q[2 * i + 1];
-      const step = base ** (-2 * i / q.length);
+      const step = 1 / base ** (2 * i / q.length);
       const r = 40 * Math.hypot(x, y);
       const start = -Math.atan2(y, x) * 180 / Math.PI;
       figure.querySelector("circle.group").setAttribute("r", r);
@@ -137,7 +128,9 @@
         const angle = position * step * progress;
         const cos = Math.cos(angle), sin = Math.sin(angle);
         const u = x * cos - y * sin, v = x * sin + y * cos;
-        caption.textContent = progress === 1 ? `${position} × ${step} = ${angle}` : `${angle.toFixed(3)} 弧度`;
+        caption.textContent = progress === 1
+          ? `${position} × ${step} = ${angle}`
+          : `${angle.toFixed(4)} 弧度`;
         output.textContent = pair(u.toFixed(3), v.toFixed(3));
         // SVG 的纵轴向下，数学坐标的逆时针旋转对应负角度。
         arrow.setAttribute("transform", `rotate(${start - angle * 180 / Math.PI})`);
@@ -155,7 +148,6 @@
     draw();
   }
 
-  $("base").onchange = () => render();
   $("replay").onclick = () => render(true);
   render();
 </script>
