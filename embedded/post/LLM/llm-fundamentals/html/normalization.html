@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>LayerNorm 和 RMSNorm 如何改变同一个向量</title>
+<link rel=stylesheet href="/ui/embed.css?v=signed">
+</head>
+<body>
+<main class=ui-card>
+  <header class=ui-inline data-between>
+    <h1>输入向量 [6, 1]</h1>
+    <span class=ui-caption>横线表示 0</span>
+  </header>
+  <div class=ui-metrics data-columns=2 data-compare>
+    <section class="ui-stack ui-center">
+      <h2>LayerNorm</h2>
+      <p class=ui-caption>先减去均值 3.5，再除以标准差 2.5</p>
+      <ul class=ui-columns data-signed data-tone=cyan>
+        <li><output>1</output><span>第 1 维</span></li>
+        <li data-negative><output>-1</output><span>第 2 维</span></li>
+      </ul>
+    </section>
+    <section class="ui-stack ui-center">
+      <h2>RMSNorm</h2>
+      <p class=ui-caption>直接除以均方根（约 4.30）</p>
+      <ul class=ui-columns data-signed data-tone=orange>
+        <li><output>1.39</output><span>第 1 维</span></li>
+        <li><output>0.23</output><span>第 2 维</span></li>
+      </ul>
+    </section>
+  </div>
+  <p class=ui-caption>图中省略了可学习的缩放系数、偏置和防止分母为 0 的极小值 ε。</p>
+</main>
+<script type=module>
+import { setColumn } from "/ui/charts.js";
+
+for (const column of document.querySelectorAll(".ui-columns li")) {
+  setColumn(column, Math.abs(column.querySelector("output").value), 1.5);
+}
+</script>
+</body>
+</html>

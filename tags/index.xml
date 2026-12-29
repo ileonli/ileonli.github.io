@@ -6,7 +6,7 @@
     <description>Recent content in Tags on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Tue, 29 Dec 2026 15:21:04 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 20:16:14 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/tags/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>KV Cache</title>
@@ -27,6 +27,41 @@
       <link>https://blog.onebyte.win/tags/pagedattention/</link>
       <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/tags/pagedattention/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>DPO</title>
+      <link>https://blog.onebyte.win/tags/dpo/</link>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/dpo/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>RLHF</title>
+      <link>https://blog.onebyte.win/tags/rlhf/</link>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/rlhf/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>RLVR</title>
+      <link>https://blog.onebyte.win/tags/rlvr/</link>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/rlvr/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>SFT</title>
+      <link>https://blog.onebyte.win/tags/sft/</link>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/sft/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>强化学习</title>
+      <link>https://blog.onebyte.win/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/</link>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/</guid>
       <description></description>
     </item>
     <item>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>归一化放在哪一步</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<main class=ui-card>
+  <div class=ui-metrics data-columns=2 data-compare>
+    <section class=ui-stack>
+      <h2 class=ui-center>Pre-Norm</h2>
+      <svg class=ui-diagram data-flow height="244" role="img" aria-labelledby="pre">
+        <title id="pre">输入先归一化，再经过 FFN。残差连接绕过两步，将原始输入加回来。</title>
+        <defs>
+          <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 8 4 0 8Z"/>
+          </marker>
+          <g id="io" class="ui-diagram" data-flow>
+            <text x="50%" y="12">输入</text>
+            <line class="edge" x1="50%" x2="50%" y1="26" y2="47" marker-end="url(#arrow)"/>
+            <g data-tone=cyan>
+              <line class="edge accent" x1="50%" x2="90%" y1="34" y2="34"/>
+              <circle cx="50%" cy="34" r="3" fill="var(--fill)"/>
+            </g>
+            <text x="50%" y="232">输出</text>
+          </g>
+          <g id="norm" class="ui-diagram" data-flow data-tone=slate>
+            <rect class="node" x="25%" y="-18" width="50%" height="36" rx="8"/>
+            <text class="title" x="50%">归一化</text>
+          </g>
+          <g id="ffn" class="ui-diagram" data-flow data-tone=orange>
+            <rect class="node" x="25%" y="-18" width="50%" height="36" rx="8"/>
+            <text class="title" x="50%">FFN</text>
+          </g>
+          <g id="add" class="ui-diagram" data-flow data-tone=cyan>
+            <line class="edge accent" x1="90%" x2="calc(50% + 14px)" marker-end="url(#arrow)"/>
+            <rect class="node" x="calc(50% - 13px)" y="-13" width="26" height="26" rx="13"/>
+            <text class="title" x="50%" y="1">+</text>
+          </g>
+        </defs>
+        <use href="#io"/>
+        <use href="#norm" y="66"/>
+        <use href="#ffn" y="124"/>
+        <use href="#add" y="182"/>
+        <line class="edge accent" data-tone=cyan x1="90%" x2="90%" y1="34" y2="182"/>
+        <g class="edge" marker-end="url(#arrow)">
+          <line x1="50%" x2="50%" y1="84" y2="105"/>
+          <line x1="50%" x2="50%" y1="142" y2="168"/>
+          <line x1="50%" x2="50%" y1="195" y2="217"/>
+        </g>
+      </svg>
+    </section>
+    <section class=ui-stack>
+      <h2 class=ui-center>Post-Norm</h2>
+      <svg class=ui-diagram data-flow height="244" role="img" aria-labelledby="post">
+        <title id="post">输入经过 FFN 后与原始输入相加，再将相加的结果归一化。</title>
+        <use href="#io"/>
+        <use href="#ffn" y="66"/>
+        <use href="#add" y="124"/>
+        <use href="#norm" y="182"/>
+        <line class="edge accent" data-tone=cyan x1="90%" x2="90%" y1="34" y2="124"/>
+        <g class="edge" marker-end="url(#arrow)">
+          <line x1="50%" x2="50%" y1="84" y2="110"/>
+          <line x1="50%" x2="50%" y1="137" y2="163"/>
+          <line x1="50%" x2="50%" y1="200" y2="217"/>
+        </g>
+      </svg>
+    </section>
+  </div>
+</main>
+</body>
+</html>

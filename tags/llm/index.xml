@@ -6,7 +6,7 @@
     <description>Recent content in LLM on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Tue, 29 Dec 2026 15:21:04 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 20:16:14 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/tags/llm/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>大模型基础原理 - 推理与优化</title>
@@ -16,13 +16,18 @@
       <description>从逐步续写一句话出发，介绍推理时如何用 KV Cache 避免重复计算，以及 vLLM 如何按需分配缓存空间。</description>
     </item>
     <item>
-      <title>大模型基础原理 - 架构与训练</title>
+      <title>大模型基础原理 - 后训练与对齐</title>
+      <link>https://blog.onebyte.win/post/llm-post-training/</link>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/post/llm-post-training/</guid>
+      <description>从一道加法题出发，对比 SFT、RLHF、DPO 和 RLVR 如何利用回答示例、人类偏好和可验证的结果训练模型。</description>
+    </item>
+    <item>
+      <title>大模型基础原理 - 架构与预训练</title>
       <link>https://blog.onebyte.win/post/llm/llm-fundamentals/</link>
       <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/post/llm/llm-fundamentals/</guid>
-      <description>&lt;h2 id=&#34;概览&#34;&gt;概览&lt;/h2&gt;
-&lt;h3 id=&#34;大模型是什么&#34;&gt;大模型是什么&lt;/h3&gt;
-&lt;p&gt;大语言模型（Large Language Model，简称 LLM）是一类基于深度神经网络，通过大规模语料训练而成的语言模型。可以完成各种复杂的任务，例如回答问题、撰写文章、编写代码、求解数学问题等。随着多模态技术的发展，部分模型还具备了理解和处理图像、音频、视频等多种形式数据的能力。&lt;/p&gt;</description>
+      <description>从准备训练数据、分词和搭建 Transformer 开始，了解模型如何通过预训练学会预测下一个 Token。</description>
     </item>
     <item>
       <title>大模型系统学习路线：从底层原理到 Agent 工程</title>

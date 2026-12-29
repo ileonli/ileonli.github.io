@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>训练和推理时，哪些位置参与输出投影</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<figure class=ui-card>
+  <figcaption class=ui-inline data-between>
+    <h1>哪些位置参与输出投影？</h1>
+    <fieldset class=ui-choice id=mode aria-label=计算阶段>
+      <label><input type=radio name=mode value=train checked>训练</label>
+      <label><input type=radio name=mode value=infer>推理</label>
+    </fieldset>
+    <div class=ui-inline>
+      <span class=ui-caption>批次大小</span>
+      <fieldset class=ui-choice id=batch aria-label=批次大小>
+        <label><input type=radio name=batch value=1 checked>1</label>
+        <label><input type=radio name=batch value=2>2</label>
+      </fieldset>
+    </div>
+  </figcaption>
+
+  <div class="ui-stack ui-center" data-tight>
+    <div id=hidden></div>
+    <h2>隐藏状态 x <span class=ui-mono id=inputShape></span></h2>
+    <p class=ui-caption id=selection></p>
+  </div>
+
+  <div class="ui-stack ui-center" data-tight id=slice hidden>
+    <span aria-hidden=true>↓</span>
+    <code id=sliceShape></code>
+    <div id=last></div>
+  </div>
+
+  <div class="ui-stack ui-center" data-tight>
+    <span aria-hidden=true>↓</span>
+    <h2>输出投影（LM Head）</h2>
+    <code id=projection></code>
+    <p class=ui-caption>训练和推理共用同一个权重矩阵 [10000, 8]</p>
+    <span aria-hidden=true>↓</span>
+  </div>
+
+  <div class="ui-stack ui-center" data-tight>
+    <div id=logits></div>
+    <h2>Logits <span class=ui-mono id=outputShape></span></h2>
+    <p class=ui-caption>每行有 10000 个分数，图中只画出开头和末尾各 12 列</p>
+  </div>
+  <p class="ui-center ui-detail" role=status id=summary></p>
+</figure>
+<script type=module>
+  const sequences = [
+    ["我", "喜欢", "人工", "智能"],
+    ["我", "喜欢", "机器", "学习"],
+  ];
+  const byId = id => document.getElementById(id);
+
+  function matrix(tokens, index, stage, size, inference) {
+    const output = stage === "logits";
+    const lastOnly = inference && stage !== "hidden";
+    const visible = lastOnly ? tokens.slice(-1) : tokens;
+    const height = visible.length * 25 - 1;
+    // 隐藏状态画出全部 8 列，Logits 只画首尾各 12 列。
+    const columns = output ? 12 : 8;
+    const step = 100 / columns;
+    const width = output ? "calc(100% - 44px)" : "192";
+    const start = output ? "0" : "calc(50% - 118px)";
+    const rows = visible.map((token, row) => {
+      const position = lastOnly ? tokens.length - 1 : row;
+      const selected = inference && position === tokens.length - 1;
+      const cells = offset => Array.from({ length: columns }, (_, col) => {
+        const shade = (position + 3 * (col + offset) + (position >= 2 ? index : 0)) % 5;
+        return `<rect x="${col * step}%" width="calc(${step}% - 3px)" height="21" rx="3"
+                      fill-opacity="${0.22 + shade * 0.15}"/>`;
+      }).join("");
+      return `<g transform="translate(0 ${row * 25 + 1})">
+        ${selected && stage === "hidden" ? '<path class=accent d="M1 -1H235V22H1Z" fill=none stroke-width="1.5"/>' : ""}
+        <text class="${selected ? "title" : ""}" x="18" y="11">${token}</text>
+        <svg x="44" width="${width}" height="24" opacity="${inference && !selected ? 0.32 : 1}">
+          ${output ? `
+            <svg width="calc(50% - 9px)">${cells(0)}</svg>
+            <text x="50%" y="11">…</text>
+            <svg x="calc(50% + 9px)" width="calc(50% - 9px)">${cells(9988)}</svg>
+          ` : cells(0)}
+        </svg>
+      </g>`;
+    }).join("");
+    return `<div class=ui-stack data-tight>
+      ${size === 2 ? `<span class=ui-caption>序列 ${index + 1}</span>` : ""}
+      <svg class=ui-diagram data-flow data-matrix data-tone=${output ? "green" : "cyan"}
+           height=${height} role=img aria-label="${visible.join("、")}，${visible.length} 行 ${output ? 10000 : 8} 列">
+        <svg x="${start}" width="100%" height="${height}">${rows}</svg>
+      </svg>
+    </div>`;
+  }
+
+  function render() {
+    const size = Number(byId("batch").querySelector(":checked").value);
+    const inference = byId("mode").querySelector(":checked").value === "infer";
+    const inputs = sequences.slice(0, size);
+    byId("slice").hidden = !inference;
+    for (const id of ["hidden", "last", "logits"]) {
+      if (id === "last" && !inference) continue;
+      const group = byId(id);
+      group.className = size === 2 ? "ui-metrics" : "ui-stack";
+      group.dataset.columns = size;
+      group.innerHTML = inputs.map((tokens, i) => matrix(tokens, i, id, size, inference)).join("");
+    }
+    byId("inputShape").textContent = `[${size}, 4, 8]`;
+    byId("selection").textContent = inference
+      ? "只取每条序列的最后一行"
+      : "每条序列的 4 个位置都参与输出投影";
+    byId("sliceShape").textContent = `x[:, -1, :] → [${size}, 8]`;
+    byId("projection").textContent = inference ? "lm_head(x[:, -1, :])" : "lm_head(x)";
+    byId("outputShape").textContent = inference ? `[${size}, 10000]` : `[${size}, 4, 10000]`;
+    byId("summary").textContent = inference
+      ? `每条序列只投影最后一个位置，共得到 ${size} 组分数。`
+      : `每条序列投影全部 4 个位置，共得到 ${size * 4} 组分数。`;
+  }
+  document.querySelector("figure").addEventListener("change", render);
+  render();
+</script>
+</body>
+</html>

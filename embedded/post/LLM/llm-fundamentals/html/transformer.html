@@ -3,129 +3,151 @@
 <head>
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
-<title>Transformer 的前向传播</title>
+<title>一个 Transformer Block 如何更新每个位置的向量</title>
 <link rel=stylesheet href=/ui/embed.css>
 </head>
 <body>
-<main class=ui-card>
-  <header class=ui-inline data-between>
-    <h1>Transformer 的前向传播</h1>
-    <span class=ui-caption>4 个 Token · 8 维 · 2 个注意力头</span>
-  </header>
+<figure class=ui-card>
+  <figcaption class=ui-inline data-between>
+    <h1>一个 Transformer Block</h1>
+    <div class=ui-inline>
+      <span class=ui-caption>跟踪位置</span>
+      <fieldset class=ui-choice aria-label="跟踪位置">
+        <label><input type=radio name=token>我</label>
+        <label><input type=radio name=token checked>喜欢</label>
+        <label><input type=radio name=token>人工</label>
+        <label><input type=radio name=token>智能</label>
+      </fieldset>
+    </div>
+  </figcaption>
 
-  <div class=ui-metrics data-columns=2 data-compare>
-    <section class=ui-stack>
-      <h2 class=ui-center>整体结构</h2>
-      <svg class=ui-diagram data-flow height="472" role="img" aria-labelledby="model">
-        <title id="model">词嵌入与位置嵌入相加，依次经过两个 Transformer Block、RMSNorm 和输出投影，得到每个位置的 logits。</title>
-        <defs>
-          <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0 0 8 4 0 8Z"/>
-          </marker>
-          <g id="add" class="ui-diagram" data-flow>
-            <rect x="-13" y="-13" width="26" height="26" rx="13"/>
-            <text class="title" y="1">+</text>
+  <svg class=ui-diagram data-flow height=626 role=img aria-labelledby=block>
+    <title id=block>输入 X 经过 RMSNorm 和多头因果自注意力后，与 X 相加得到 U。U 经过另一次 RMSNorm 和逐位置的前馈网络后，与 U 相加得到 Y。三个矩阵的形状都是 4 × 8。</title>
+    <defs>
+      <marker id=arrow viewBox="0 0 8 8" refX=7 refY=4 markerWidth=6 markerHeight=6 orient=auto>
+        <path d="M0 0 8 4 0 8Z"/>
+      </marker>
+
+      <!-- 每个子层从归一化前分支，右侧直接通向加号。 -->
+      <g id=stage class=ui-diagram data-flow>
+        <g class=edge marker-end="url(#arrow)">
+          <line x1="44%" x2="44%" y1=25 y2=47 />
+          <line x1="44%" x2="44%" y1=80 y2=99 />
+          <line x1="44%" x2="44%" y1=240 y2=259 />
+          <line x1="44%" x2="44%" y1=287 y2=298 />
+        </g>
+        <g data-tone=slate>
+          <rect class=node x="25%" y=48 width="38%" height=32 rx=8 />
+          <text class=title x="44%" y=65>RMSNorm</text>
+        </g>
+        <rect class=group x="1%" y=100 width="86%" height=140 rx=12 />
+        <g data-tone=cyan>
+          <circle cx="44%" cy=33 r=3 fill="var(--fill)"/>
+          <g class=accent fill=none stroke-width=1.5>
+            <line x1="44%" x2="95%" y1=33 y2=33 />
+            <svg x="95%" y=33 overflow=visible>
+              <path d="M0 0q10 0 10 10v220q0 10 -10 10"/>
+            </svg>
+            <line x1="95%" x2="calc(44% + 14px)" y1=273 y2=273 />
           </g>
-        </defs>
+          <circle cx="44%" cy=273 r=13 fill="var(--tint)" stroke="var(--fill)" stroke-width=1.5 />
+          <svg x="44%" y=273 overflow=visible>
+            <path class=accent d="M-6 0H6M0 -6V6M20 -4L14 0L20 4" fill=none stroke-width=1.8 stroke-linejoin=round />
+          </svg>
+        </g>
+      </g>
 
-        <text x="25%" y="12">Token ID</text>
-        <text x="75%" y="12">位置编号 0～3</text>
-        <g class="edge" marker-end="url(#arrow)">
-          <line x1="25%" x2="25%" y1="26" y2="45"/>
-          <line x1="75%" x2="75%" y1="26" y2="45"/>
-        </g>
-        <g data-tone=slate>
-          <rect class="node" x="2%" y="46" width="46%" height="52" rx="8"/>
-          <rect class="node" x="52%" y="46" width="46%" height="52" rx="8"/>
-          <text class="title" x="25%" y="62">词嵌入</text>
-          <text class="title" x="75%" y="62">位置嵌入</text>
-          <text class="hint" x="25%" y="84">4 × 8</text>
-          <text class="hint" x="75%" y="84">4 × 8</text>
-        </g>
-        <g class="edge">
-          <line x1="25%" x2="25%" y1="98" y2="128"/>
-          <line x1="75%" x2="75%" y1="98" y2="128"/>
-          <line x1="25%" x2="calc(50% - 14px)" y1="128" y2="128" marker-end="url(#arrow)"/>
-          <line x1="75%" x2="calc(50% + 14px)" y1="128" y2="128" marker-end="url(#arrow)"/>
-        </g>
-        <use href="#add" x="50%" y="128"/>
+      <!-- 8 个小格表示一个位置的 8 维向量。 -->
+      <g id=vector stroke="currentColor" stroke-width=8 stroke-dasharray="4 2">
+        <path d="M-23 0H23"/>
+      </g>
+      <g id=ffn>
+        <svg x="-9.5%" width="19%" height=60 viewBox="-48 0 96 60" preserveAspectRatio=none overflow=visible>
+          <path d="M-23 4H23L47 30 23 56H-23L-47 30Z" fill="currentColor" fill-opacity=".13"/>
+          <path d="M-23 4L-47 30 -23 56M23 4L47 30 23 56M0 4V56M-12 4L-24 30 -12 56M12 4L24 30 12 56"
+                stroke="currentColor" stroke-opacity=".48" fill=none />
+          <use href="#vector" y=4 />
+          <path d="M-47.5 30H47.5" stroke="currentColor" stroke-dasharray="2 1" stroke-width=10 />
+          <use href="#vector" y=56 />
+        </svg>
+      </g>
+    </defs>
 
-        <g class="edge" marker-end="url(#arrow)">
-          <line x1="50%" x2="50%" y1="141" y2="161"/>
-          <line x1="50%" x2="50%" y1="214" y2="235"/>
-          <line x1="50%" x2="50%" y1="288" y2="309"/>
-          <line x1="50%" x2="50%" y1="346" y2="367"/>
-          <line x1="50%" x2="50%" y1="420" y2="441"/>
-        </g>
-        <g data-tone=cyan>
-          <rect class="node" x="10%" y="162" width="80%" height="52" rx="8"/>
-          <text class="title" x="50%" y="178">Transformer Block 1</text>
-          <text class="hint" x="50%" y="200">4 × 8</text>
-          <rect class="node" x="10%" y="236" width="80%" height="52" rx="8"/>
-          <text class="title" x="50%" y="252">Transformer Block 2</text>
-          <text class="hint" x="50%" y="274">4 × 8</text>
-        </g>
-        <rect x="10%" y="310" width="80%" height="36" rx="8"/>
-        <text x="50%" y="328">RMSNorm</text>
-        <g data-tone=slate>
-          <rect class="node" x="10%" y="368" width="80%" height="52" rx="8"/>
-          <text class="title" x="50%" y="384">输出投影</text>
-          <text class="hint" x="50%" y="406">lm_head · 8 → 10000</text>
-        </g>
-        <text class="title" x="50%" y="458">logits · 4 × 10000</text>
-      </svg>
-    </section>
+    <text class=title x="44%" y=12>输入 X · 4 × 8</text>
+    <use href="#stage"/>
+    <text class=title data-tone=cyan x="44%" y=122>多头因果自注意力</text>
+    <g id=sources class=ui-diagram data-flow>
+      <text x="11%" y=150>我</text>
+      <text x="33%" y=150>喜欢</text>
+      <text x="55%" y=150>人工</text>
+      <text x="77%" y=150>智能</text>
+    </g>
+    <svg width="88%" y=168 height=46 viewBox="0 0 100 46" preserveAspectRatio=none overflow=visible fill=none>
+      <g id=connections stroke="currentColor">
+        <path vector-effect=non-scaling-stroke d="M12.5 0V46"/>
+        <path vector-effect=non-scaling-stroke d="M12.5 0C12.5 23 37.5 23 37.5 46M37.5 0V46"/>
+        <path vector-effect=non-scaling-stroke d="M12.5 0C12.5 23 62.5 23 62.5 46M37.5 0C37.5 23 62.5 23 62.5 46M62.5 0V46"/>
+        <path vector-effect=non-scaling-stroke d="M12.5 0C12.5 23 87.5 23 87.5 46M37.5 0C37.5 23 87.5 23 87.5 46M62.5 0C62.5 23 87.5 23 87.5 46M87.5 0V46"/>
+      </g>
+    </svg>
+    <g id=inputs fill="var(--fill)">
+      <circle cx="11%" cy=168 r=4 />
+      <circle cx="33%" cy=168 r=4 />
+      <circle cx="55%" cy=168 r=4 />
+      <circle cx="77%" cy=168 r=4 />
+    </g>
+    <g id=attention>
+      <use href="#vector" x="11%" y=217 />
+      <use href="#vector" x="33%" y=217 />
+      <use href="#vector" x="55%" y=217 />
+      <use href="#vector" x="77%" y=217 />
+    </g>
+    <text class=hint data-tone=cyan x="72%" y=258>加回 X</text>
 
-    <section class=ui-stack>
-      <h2 class=ui-center>单个 Transformer Block</h2>
-      <svg class=ui-diagram data-flow height="472" role="img" aria-labelledby="block">
-        <title id="block">输入先经 RMSNorm 和多头因果自注意力，再与原输入相加。相加的结果经 RMSNorm 和前馈网络后，再与第一次相加的结果相加。输入和输出均为 4 × 8。</title>
-        <text x="44%" y="12">输入 · 4 × 8</text>
-        <g class="edge" marker-end="url(#arrow)">
-          <line x1="44%" x2="44%" y1="26" y2="45"/>
-          <line x1="44%" x2="44%" y1="82" y2="103"/>
-          <line x1="44%" x2="44%" y1="202" y2="221"/>
-          <line x1="44%" x2="44%" y1="248" y2="279"/>
-          <line x1="44%" x2="44%" y1="316" y2="337"/>
-          <line x1="44%" x2="44%" y1="390" y2="409"/>
-          <line x1="44%" x2="44%" y1="436" y2="445"/>
-        </g>
-        <rect x="2%" y="46" width="84%" height="36" rx="8"/>
-        <text x="44%" y="64">RMSNorm</text>
-        <g data-tone=cyan>
-          <rect class="node" x="2%" y="104" width="84%" height="98" rx="8"/>
-          <text class="title" x="44%" y="122">多头因果自注意力</text>
-          <text class="hint" x="44%" y="146">Q、K、V 联合投影 → 分头</text>
-          <text class="hint" x="44%" y="166">缩放点积 → 掩码 → Softmax</text>
-          <text class="hint" x="44%" y="186">加权求和 → 拼接 → 输出投影</text>
-        </g>
-        <g class="edge">
-          <line x1="44%" x2="96%" y1="31" y2="31"/>
-          <line x1="96%" x2="96%" y1="31" y2="235"/>
-          <line x1="96%" x2="calc(44% + 14px)" y1="235" y2="235" marker-end="url(#arrow)"/>
-        </g>
-        <text class="hint" x="73%" y="221">残差连接</text>
-        <use href="#add" x="44%" y="235"/>
+    <text class=title x="44%" y=313>中间结果 U · 4 × 8</text>
+    <use href="#stage" y=301 />
+    <text class=title data-tone=orange x="44%" y=423>前馈神经网络 · 共享参数</text>
+    <use href="#sources" y=301 />
+    <g id=networks>
+      <use href="#ffn" x="11%" y=468 />
+      <use href="#ffn" x="33%" y=468 />
+      <use href="#ffn" x="55%" y=468 />
+      <use href="#ffn" x="77%" y=468 />
+    </g>
+    <text class=hint data-tone=cyan x="72%" y=559>加回 U</text>
+    <text class=title x="44%" y=614>输出 Y · 4 × 8</text>
+  </svg>
+  <p class="ui-note ui-detail" aria-live=polite>
+    <strong data-tone=cyan>注意力</strong>可以看到 <span id=context></span>。<strong data-tone=orange>FFN</strong> 单独处理第 <span id=row></span> 行。
+  </p>
+</figure>
+<script type=module>
+  const choices = document.querySelector("fieldset");
+  const tokens = [...choices.querySelectorAll("label")].map(label => label.textContent);
+  const inputs = document.querySelector("#inputs").children;
+  const paths = document.querySelector("#connections").children;
+  const outputs = document.querySelector("#attention").children;
+  const networks = document.querySelector("#networks").children;
 
-        <rect x="2%" y="280" width="84%" height="36" rx="8"/>
-        <text x="44%" y="298">RMSNorm</text>
-        <g data-tone=orange>
-          <rect class="node" x="2%" y="338" width="84%" height="52" rx="8"/>
-          <text class="title" x="44%" y="354">前馈网络</text>
-          <text class="hint" x="44%" y="376">8 → 32 → GELU → 8</text>
-        </g>
-        <g class="edge">
-          <line x1="44%" x2="96%" y1="264" y2="264"/>
-          <line x1="96%" x2="96%" y1="264" y2="423"/>
-          <line x1="96%" x2="calc(44% + 14px)" y1="423" y2="423" marker-end="url(#arrow)"/>
-        </g>
-        <text class="hint" x="73%" y="409">残差连接</text>
-        <use href="#add" x="44%" y="423"/>
-        <text class="title" x="44%" y="458">输出 · 4 × 8</text>
-      </svg>
-    </section>
-  </div>
-  <p class="ui-caption ui-center">图中省略了批次维度。假设词表大小为 10000，每个位置就会得到 10000 个分数。</p>
-</main>
+  function trace() {
+    const index = [...choices.elements].findIndex(input => input.checked);
+    for (let i = 0; i < tokens.length; i++) {
+      const active = i === index;
+      inputs[i].setAttribute("fill", i <= index ? "var(--accent)" : "var(--diagram-slate)");
+      inputs[i].setAttribute("opacity", i <= index ? 1 : .4);
+      paths[i].setAttribute("stroke-width", active ? 2.2 : 1.2);
+      for (const node of [paths[i], outputs[i], networks[i]]) {
+        const color = node === networks[i] ? "var(--diagram-orange)" : "var(--accent)";
+        node.setAttribute("color", active ? color : "var(--diagram-slate)");
+        node.setAttribute("opacity", active ? 1 : .32);
+      }
+    }
+    document.querySelector("#context").textContent = tokens.slice(0, index + 1).join("、");
+    document.querySelector("#row").textContent = index + 1;
+  }
+
+  choices.addEventListener("change", trace);
+  trace();
+</script>
 </body>
 </html>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>RLHF on Leon Li</title>
+    <link>https://blog.onebyte.win/tags/rlhf/</link>
+    <description>Recent content in RLHF on Leon Li</description>
+    <generator>Hugo</generator>
+    <language>zh</language>
+    <lastBuildDate>Tue, 29 Dec 2026 16:59:17 +0800</lastBuildDate>
+    <atom:link href="https://blog.onebyte.win/tags/rlhf/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>大模型基础原理 - 后训练与对齐</title>
+      <link>https://blog.onebyte.win/post/llm-post-training/</link>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://blog.onebyte.win/post/llm-post-training/</guid>
+      <description>从一道加法题出发，对比 SFT、RLHF、DPO 和 RLVR 如何利用回答示例、人类偏好和可验证的结果训练模型。</description>
+    </item>
+  </channel>
+</rss>

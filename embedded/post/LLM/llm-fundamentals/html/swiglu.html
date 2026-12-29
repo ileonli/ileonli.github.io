@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>SwiGLU 的门控如何调节一个特征</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<figure class=ui-card>
+  <figcaption class=ui-inline data-between>
+    <h1>SwiGLU 如何调节一个特征？</h1>
+    <div class="ui-inline ui-caption">
+      <span class=ui-inline>
+        <svg width=20 height=12 data-tone=cyan aria-hidden=true>
+          <path class=accent d="M0 6H20" stroke="var(--fill)" stroke-width=3 />
+        </svg> a × SiLU(x)
+      </span>
+      <span class=ui-inline>
+        <svg width=20 height=12 data-tone=orange aria-hidden=true>
+          <path d="M0 6H20" stroke="var(--fill)" stroke-width=2.5 stroke-dasharray="6 4" />
+        </svg> ReLU(x)
+      </span>
+    </div>
+  </figcaption>
+  <svg class=ui-diagram height=240 role=img aria-label="横轴是门控输入 x，纵轴是输出。实线表示固定特征值 a 后的 SwiGLU 输出，虚线表示 ReLU。">
+    <svg x="7%" y=14 width="89%" overflow=visible>
+      <g id=axes></g>
+      <svg height=180 viewBox="-4 -4 8 5" preserveAspectRatio=none overflow=visible fill=none>
+        <path class=accent data-tone=cyan id=curve stroke-width=3 vector-effect=non-scaling-stroke />
+        <path class=accent data-tone=orange d="M-4 0H0L4 -4" stroke-width=2.5 stroke-dasharray="6 4" vector-effect=non-scaling-stroke />
+      </svg>
+      <text class=hint x="50%" y=220>门控输入 x</text>
+    </svg>
+  </svg>
+  <div class="ui-inline ui-detail" data-between>
+    <div class=ui-inline>
+      <span class=ui-caption>特征值 a</span>
+      <fieldset class=ui-choice aria-label="特征值 a">
+        <label><input type=radio name=feature value=0>0</label>
+        <label><input type=radio name=feature value=0.5>0.5</label>
+        <label><input type=radio name=feature value=1 checked>1</label>
+      </fieldset>
+    </div>
+    <output class=ui-caption aria-live=polite></output>
+  </div>
+</figure>
+<script>
+  const axes = document.getElementById("axes");
+  const curve = document.getElementById("curve");
+  for (let i = -4; i <= 4; i++) {
+    const x = (i + 4) * 12.5 + "%";
+    axes.insertAdjacentHTML("beforeend", `
+      <line class="${i === 0 ? "edge" : "group"}" x1="${x}" x2="${x}" y2="180"/>
+      <text class="hint" x="${x}" y="198">${String(i).replace("-", "−")}</text>`);
+  }
+  for (let i = -1; i <= 4; i++) {
+    const y = 36 * (4 - i);
+    axes.insertAdjacentHTML("beforeend", `
+      <line class="${i === 0 ? "edge" : "group"}" x2="100%" y1="${y}" y2="${y}"/>
+      <text class="hint" x="-12" y="${y + 4}">${String(i).replace("-", "−")}</text>`);
+  }
+
+  function render() {
+    const a = Number(document.querySelector("input:checked").value);
+    const points = Array.from({ length: 321 }, (_, i) => {
+      const x = i / 40 - 4;
+      const y = a * x / (1 + Math.exp(-x));
+      return `${x},${-y}`;
+    });
+    curve.setAttribute("d", "M" + points.join("L"));
+    document.querySelector("output").textContent = {
+      0: "特征值为 0，输出始终为 0。",
+      0.5: "同一个 x 下，输出是 SiLU(x) 的一半。",
+      1: "特征值为 1，实线就是 SiLU 曲线。"
+    }[a];
+  }
+  document.querySelector(".ui-choice").onchange = render;
+  render();
+</script>
+</body>
+</html>

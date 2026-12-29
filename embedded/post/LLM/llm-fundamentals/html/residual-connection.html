@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang=zh-CN>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>残差连接如何改变输出</title>
+<link rel=stylesheet href=/ui/embed.css>
+</head>
+<body>
+<main class=ui-card>
+  <div class=ui-metrics data-columns=2 data-compare>
+    <section class=ui-stack>
+      <h2 class=ui-center>没有残差连接</h2>
+      <svg class=ui-diagram data-flow height="192" role="img" aria-labelledby="plain">
+        <title id="plain">苹果的向量 [2, 1] 经过 FFN，直接输出 [4, 0]。</title>
+        <defs>
+          <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 8 4 0 8Z"/>
+          </marker>
+          <g id="branch" class="ui-diagram" data-flow>
+            <text x="50%" y="12">输入 [2, 1]</text>
+            <line class="edge" x1="50%" x2="50%" y1="26" y2="55" marker-end="url(#arrow)"/>
+            <g data-tone=orange>
+              <rect x="25%" y="56" width="50%" height="36" rx="8"/>
+              <text class="title" x="50%" y="74">FFN</text>
+            </g>
+          </g>
+        </defs>
+        <use href="#branch"/>
+        <line class="edge" x1="50%" x2="50%" y1="92" y2="163" marker-end="url(#arrow)"/>
+        <text class="title" x="50%" y="180">输出 [4, 0]</text>
+      </svg>
+    </section>
+    <section class=ui-stack>
+      <h2 class=ui-center>有残差连接</h2>
+      <svg class=ui-diagram data-flow height="192" role="img" aria-labelledby="residual">
+        <title id="residual">将 FFN 的输出 [4, 0] 与输入 [2, 1] 逐项相加，得到 [6, 1]。</title>
+        <use href="#branch"/>
+        <g class="edge" marker-end="url(#arrow)">
+          <line x1="50%" x2="50%" y1="92" y2="119"/>
+          <line x1="50%" x2="50%" y1="146" y2="163"/>
+        </g>
+        <text x="36%" y="107">[4, 0]</text>
+        <g data-tone=cyan>
+          <g class="edge accent">
+            <line x1="50%" x2="90%" y1="36" y2="36"/>
+            <line x1="90%" x2="90%" y1="36" y2="133"/>
+            <line x1="90%" x2="calc(50% + 14px)" y1="133" y2="133" marker-end="url(#arrow)"/>
+          </g>
+          <circle cx="50%" cy="36" r="3" fill="var(--fill)"/>
+          <text class="label" x="76%" y="115">[2, 1]</text>
+          <rect x="calc(50% - 13px)" y="120" width="26" height="26" rx="13"/>
+          <text class="title" x="50%" y="134">+</text>
+        </g>
+        <text class="title" x="50%" y="180">输出 [6, 1]</text>
+      </svg>
+    </section>
+  </div>
+</main>
+</body>
+</html>

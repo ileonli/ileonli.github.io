@@ -235,7 +235,12 @@ details[open] > summary { margin-bottom: var(--inline); }
 .ui-table [data-muted] { color: var(--muted); }
 .ui-table [data-highlight] { color: var(--accent); font-weight: 600; }
 .ui-table.ui-center :is(th, td) { padding-inline: 2px; }
-.ui-table td:has(> .ui-inline[data-even]) { width: 48%; }
+.ui-table[data-nowrap] { white-space: nowrap; }
+.ui-table[data-vector] { table-layout: fixed; }
+.ui-table[data-vector] tr > :first-child { width: 68px; }
+.ui-table[data-vector] tr > :last-child { width: 36px; }
+.ui-table[data-vector] .ui-inline { flex-wrap: nowrap; gap: var(--cell); }
+.ui-table:not([data-vector]) td:has(> .ui-inline[data-even]) { width: 48%; }
 .ui-table .ui-inline[data-even] { gap: var(--compact); }
 .ui-table[data-grid] { border-collapse: separate; border-spacing: var(--cell); table-layout: fixed; text-align: center; }
 .ui-table[data-grid] col:first-child { width: 36px; }
@@ -356,6 +361,21 @@ a.ui-button { text-decoration: none; }
   background: var(--fill);
   border-radius: 4px 4px 0 0;
 }
+.ui-columns[data-signed] { gap: 0; }
+.ui-columns[data-signed] li { grid-template-rows: auto 64px 64px auto; row-gap: 0; }
+.ui-columns[data-signed] li::after {
+  content: "";
+  grid-area: 3 / 1;
+  align-self: start;
+  width: 100%;
+  border-top: 1px solid var(--muted);
+}
+.ui-columns[data-signed] li[data-negative]::before {
+  grid-area: 3 / 1;
+  align-self: start;
+  border-radius: 0 0 4px 4px;
+}
+.ui-columns[data-signed] li > span { grid-row: 4; }
 .ui-donut {
   display: grid;
   place-items: center;
@@ -652,7 +672,7 @@ html:has(.ui-gallery) { background: var(--surface-muted); scroll-padding-top: 60
   .ui-inline[data-even], .ui-sequence { gap: var(--cell); }
   .ui-badge[data-token] { padding-inline: var(--inline); }
   .ui-sequence .ui-badge[data-token] { padding-inline: 2px; }
-  .ui-table td:has(> .ui-inline[data-even]) { width: 44%; }
+  .ui-table:not([data-vector]) td:has(> .ui-inline[data-even]) { width: 44%; }
 }
 @media (max-width: 480px) {
   .ui-sequence[data-message] { display: block; text-align: left; line-height: 32px; }

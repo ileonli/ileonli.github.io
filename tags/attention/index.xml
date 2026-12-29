@@ -6,16 +6,14 @@
     <description>Recent content in Attention on Leon Li</description>
     <generator>Hugo</generator>
     <language>zh</language>
-    <lastBuildDate>Tue, 29 Dec 2026 15:21:04 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 20:16:14 +0800</lastBuildDate>
     <atom:link href="https://blog.onebyte.win/tags/attention/index.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>大模型基础原理 - 架构与训练</title>
+      <title>大模型基础原理 - 架构与预训练</title>
       <link>https://blog.onebyte.win/post/llm/llm-fundamentals/</link>
       <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
       <guid>https://blog.onebyte.win/post/llm/llm-fundamentals/</guid>
-      <description>&lt;h2 id=&#34;概览&#34;&gt;概览&lt;/h2&gt;
-&lt;h3 id=&#34;大模型是什么&#34;&gt;大模型是什么&lt;/h3&gt;
-&lt;p&gt;大语言模型（Large Language Model，简称 LLM）是一类基于深度神经网络，通过大规模语料训练而成的语言模型。可以完成各种复杂的任务，例如回答问题、撰写文章、编写代码、求解数学问题等。随着多模态技术的发展，部分模型还具备了理解和处理图像、音频、视频等多种形式数据的能力。&lt;/p&gt;</description>
+      <description>从准备训练数据、分词和搭建 Transformer 开始，了解模型如何通过预训练学会预测下一个 Token。</description>
     </item>
   </channel>
 </rss>

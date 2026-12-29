@@ -3,42 +3,79 @@
 <head>
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
-<title>输出投影的矩阵乘法</title>
+<title>从隐藏状态到下一个 Token 的概率</title>
 <link rel=stylesheet href=/ui/embed.css>
 </head>
 <body>
-<main class=ui-card>
-  <header class=ui-inline data-between>
-    <h1>输出投影的矩阵乘法</h1>
-    <span class=ui-caption>点选 Z 中的分数，查看参与计算的行和列</span>
-  </header>
-  <ol class=ui-workflow>
-    <li data-operator=×>
-      <h2>隐藏状态 H</h2>
-      <span class=ui-caption>4 × 8</span>
-      <table class=ui-table data-grid id=hidden aria-label=隐藏状态></table>
-    </li>
-    <li data-operator="=">
-      <h2>转置后的权重 Wᵀ</h2>
-      <span class=ui-caption>8 × 10000</span>
-      <table class=ui-table data-grid id=weights aria-label=转置后的权重></table>
-    </li>
-    <li>
-      <h2>分数 Z</h2>
-      <span class=ui-caption>4 × 10000</span>
-      <table class=ui-table data-grid id=scores aria-label=候选分数></table>
-    </li>
-  </ol>
-  <div class="ui-stack ui-center ui-detail" data-tight aria-live=polite>
-    <strong id=selection></strong>
-    <span class=ui-note id=calculation></span>
-  </div>
-  <p class="ui-caption ui-center">数值为示例。Wᵀ 和 Z 只展示前 4 列，省略其余 9996 列。</p>
-</main>
+<figure class=ui-card>
+  <section class=ui-stack>
+    <header class=ui-inline data-between>
+      <h1>1. 从上下文得到隐藏状态</h1>
+      <div class=ui-inline>
+        <span class=ui-caption>读到</span>
+        <fieldset class=ui-choice aria-label=输入截止位置>
+          <label><input type=radio name=position>我</label>
+          <label><input type=radio name=position checked>喜欢</label>
+          <label><input type=radio name=position>人工</label>
+          <label><input type=radio name=position>智能</label>
+        </fieldset>
+      </div>
+    </header>
+    <div class=ui-stack data-tight>
+      <div class=ui-inline data-between>
+        <strong id=context></strong>
+        <span class=ui-caption id=position></span>
+      </div>
+      <table class="ui-table ui-center" data-vector aria-label=当前输入的隐藏状态>
+        <tr>
+          <td>隐藏状态</td>
+          <td><div class=ui-inline data-even data-tone=cyan id=hidden></div></td>
+          <td>8 维</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="ui-stack ui-detail">
+    <header class=ui-inline data-between>
+      <h2>2. 给 10000 个候选打分</h2>
+      <span class=ui-caption>点选一行查看点积</span>
+    </header>
+    <p>将上方的隐藏状态与下方每一行输出权重分别做点积。</p>
+    <table class="ui-table ui-center" data-vector aria-label=隐藏状态与各候选的输出权重做点积>
+      <thead>
+        <tr><th scope=col>候选 Token</th><th scope=col>8 维输出权重</th><th scope=col>分数</th></tr>
+      </thead>
+      <tbody id=weights></tbody>
+    </table>
+    <div id=detail class="ui-stack ui-center" data-tight hidden>
+      <strong id=explanation></strong>
+      <div class=ui-mono id=calculation></div>
+    </div>
+  </section>
+
+  <section class="ui-stack ui-detail">
+    <header class=ui-inline data-between>
+      <h2>3. 用 Softmax 得到预测概率</h2>
+      <span class=ui-caption>10000 个概率之和为 100%</span>
+    </header>
+    <table class="ui-table ui-center" data-nowrap aria-label=候选分数与预测概率>
+      <thead>
+        <tr><th scope=col>候选 Token</th><th scope=col>分数</th><th colspan=2>预测概率</th></tr>
+      </thead>
+      <tbody id=results></tbody>
+    </table>
+    <p class=ui-caption>数值为示例。其余 9996 个 Token 各得 0 分，最后一行显示它们的概率之和。</p>
+    <div class="ui-inline ui-detail" data-between role=status aria-atomic=true>
+      <span>若选概率最高的 Token</span>
+      <strong><span id=prefix></span> → <span class=ui-result id=winner></span></strong>
+    </div>
+  </section>
+</figure>
 <script type=module>
-  const tokens = ["我", "喜欢", "人工", "智能"];
+  const positions = document.querySelector("fieldset");
+  const tokens = [...positions.querySelectorAll("label")].map(label => label.textContent);
   const candidates = ["喜欢", "人工", "智能", "苹果"];
-  const dimensions = [1, 2, 3, 4, 5, 6, 7, 8];
   const H = [
     [1, 0, 2, 0, 2, 1, 0, 0],
     [1, 2, 0, 1, 1, 0, 2, 1],
@@ -51,49 +88,76 @@
     [0, 0, 2, 2, 0, 2, 0, 1],
     [1, 1, 0, 1, 1, 1, 2, 0],
   ];
-  const WT = dimensions.map((_, k) => W.map(row => row[k]));
-  const Z = H.map(h => W.map(w => h.reduce((sum, x, k) => sum + x * w[k], 0)));
+  const byId = id => document.getElementById(id);
+  const rest = 10000 - candidates.length;
+  const vector = values => values.map(x => `<span class=ui-badge data-cell>${x}</span>`).join("");
+  const rows = candidates.map((token, j) => {
+    const row = byId("weights").insertRow();
+    row.dataset.selectable = "";
+    row.innerHTML = `
+      <td><button class=ui-badge data-token aria-controls=detail aria-expanded=false>${token} ▸</button></td>
+      <td><div class=ui-inline data-even data-tone=orange>${vector(W[j])}</div></td>
+      <td><strong></strong></td>`;
+    row.onclick = () => showDot(selected === j ? -1 : j);
+    return row;
+  });
+  byId("weights").insertRow().innerHTML =
+    `<td>其余 ${rest}</td><td data-muted>权重均为 0</td><td>各 0</td>`;
 
-  function matrix(id, rows, columns, values) {
-    const table = document.getElementById(id);
-    table.innerHTML = `<colgroup><col><col span=${columns.length}></colgroup>
-      <thead><tr><th></th>${columns.map(c => `<th scope=col>${c}</th>`).join("")}</tr></thead>`;
-    const body = table.createTBody();
-    return values.map((row, i) => {
-      const tr = body.insertRow();
-      tr.innerHTML = `<th scope=row>${rows[i]}</th>`;
-      return row.map((value, j) => {
-        const cell = document.createElement(id === "scores" ? "button" : "span");
-        cell.className = "ui-badge";
-        cell.dataset.cell = "";
-        cell.textContent = value;
-        if (id === "scores") {
-          cell.setAttribute("aria-label", `第 ${i + 1} 行，候选 ${columns[j]}，分数 ${value}`);
-          cell.onclick = () => select(i, j);
-        }
-        tr.insertCell().append(cell);
-        return cell;
-      });
+  const results = [...candidates, "其余合计"].map(token => {
+    const row = byId("results").insertRow();
+    row.innerHTML = `
+      <td>${token}</td><td></td>
+      <td><div class=ui-inline data-even><meter class=ui-meter max=1 aria-label="${token}的概率"></meter></div></td>
+      <td></td>`;
+    return row;
+  });
+
+  let i, scores, selected = -1;
+  function showDot(j) {
+    selected = j;
+    rows.forEach((row, k) => {
+      const button = row.querySelector("button");
+      row.toggleAttribute("data-selected", k === j);
+      button.setAttribute("aria-expanded", k === j);
+      button.textContent = candidates[k] + (k === j ? " ▾" : " ▸");
     });
+    byId("detail").hidden = j < 0;
+    if (j < 0) return;
+    byId("explanation").textContent = `${candidates[j]} 的分数 · 逐项相乘再相加`;
+    byId("calculation").textContent =
+      H[i].map((x, k) => `${x}×${W[j][k]}`).join(" + ") + " = " + scores[j];
   }
 
-  const hidden = matrix("hidden", tokens, dimensions, H);
-  const weights = matrix("weights", dimensions, candidates, WT);
-  const scores = matrix("scores", tokens, candidates, Z);
+  function predict() {
+    i = [...positions.elements].findIndex(input => input.checked);
+    const prefix = tokens.slice(0, i + 1).join(" / ");
+    byId("context").textContent = prefix + " → ？";
+    byId("position").textContent = `取 Transformer 在第 ${i + 1} 个位置的输出`;
+    byId("hidden").innerHTML = vector(H[i]);
+    scores = W.map(w => H[i].reduce((sum, x, k) => sum + x * w[k], 0));
+    rows.forEach((row, j) => row.querySelector("strong").textContent = scores[j]);
+    showDot(selected);
 
-  function select(i, j) {
-    for (const cell of document.querySelectorAll("td [data-tone]")) delete cell.dataset.tone;
-    for (const cell of hidden[i]) cell.dataset.tone = "cyan";
-    for (const row of weights) row[j].dataset.tone = "orange";
-    for (const cell of scores.flat()) cell.setAttribute("aria-pressed", cell === scores[i][j]);
-    scores[i][j].dataset.tone = "slate";
-    document.getElementById("selection").textContent =
-      `第 ${i + 1} 行（${tokens[i]}）与第 ${j + 1} 列（${candidates[j]}）的点积`;
-    const terms = H[i].map((x, k) =>
-      `<strong data-tone=cyan>${x}</strong>×<strong data-tone=orange>${W[j][k]}</strong>`);
-    document.getElementById("calculation").innerHTML = `${terms.join(" + ")} = <strong>${Z[i][j]}</strong>`;
+    // 每个未展示的候选贡献 exp(0) = 1。
+    const weights = [...scores.map(Math.exp), rest];
+    const total = weights.reduce((sum, value) => sum + value, 0);
+    const best = scores.indexOf(Math.max(...scores));
+    results.forEach((row, j) => {
+      const p = weights[j] / total;
+      const meter = row.querySelector("meter");
+      row.cells[1].textContent = scores[j] ?? "各 0";
+      meter.value = p;
+      meter.dataset.tone = j === best ? "cyan" : "slate";
+      row.cells[3].textContent = (p * 100).toFixed(2) + "%";
+      row.toggleAttribute("data-selected", j === best);
+      row.cells[3].toggleAttribute("data-highlight", j === best);
+    });
+    byId("prefix").textContent = prefix;
+    byId("winner").textContent = candidates[best];
   }
-  select(1, 1);
+  positions.addEventListener("change", predict);
+  predict();
 </script>
 </body>
 </html>

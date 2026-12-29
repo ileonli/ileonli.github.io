@@ -3,126 +3,54 @@
 <head>
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
-<title>前馈网络如何处理苹果的向量</title>
+<title>一个 Token 的向量如何经过 ReLU 前馈网络</title>
 <link rel=stylesheet href=/ui/embed.css>
 </head>
 <body>
 <main class=ui-card>
   <header class=ui-inline data-between>
-    <h1>同一个前馈网络，两种上下文</h1>
-    <span class=ui-caption>点选 h₁ 到 h₄，对比同一维的计算</span>
+    <h1>苹果的向量经过前馈网络</h1>
+    <span class=ui-caption>输入和输出都是 2 维</span>
   </header>
-  <div class=ui-metrics data-columns=2 data-compare id=examples></div>
-  <p class="ui-caption ui-detail">SwiGLU 将两组线性变换的结果逐项相乘，其中一组先经过激活函数 SiLU(x) = x / (1 + e<sup>−x</sup>)。本例把前两项和后两项分别相加，得到二维输出。权重为示例值，结果保留两位小数。</p>
+  <ol class=ui-workflow>
+    <li>
+      <strong>输入</strong>
+      <span class=ui-caption>2 维向量</span>
+      <div class=ui-inline data-even>
+        <span class=ui-badge data-cell data-tone=slate>2</span>
+        <span class=ui-badge data-cell data-tone=slate>1</span>
+      </div>
+    </li>
+    <li>
+      <strong>升维</strong>
+      <span class=ui-caption>第一个线性层</span>
+      <div class=ui-inline data-even>
+        <span class=ui-badge data-cell data-tone=cyan>1</span>
+        <span class=ui-badge data-cell data-tone=cyan>3</span>
+        <span class=ui-badge data-cell data-tone=orange>−1</span>
+        <span class=ui-badge data-cell data-tone=cyan>0</span>
+      </div>
+    </li>
+    <li>
+      <strong>激活</strong>
+      <span class=ui-caption>ReLU</span>
+      <div class=ui-inline data-even>
+        <span class=ui-badge data-cell data-tone=cyan>1</span>
+        <span class=ui-badge data-cell data-tone=cyan>3</span>
+        <span class=ui-badge data-cell data-tone=orange>0</span>
+        <span class=ui-badge data-cell data-tone=cyan>0</span>
+      </div>
+    </li>
+    <li>
+      <strong>降维</strong>
+      <span class=ui-caption>第二个线性层</span>
+      <div class=ui-inline data-even>
+        <span class=ui-badge data-cell data-tone=slate>4</span>
+        <span class=ui-badge data-cell data-tone=slate>0</span>
+      </div>
+    </li>
+  </ol>
+  <p class=ui-caption>图中使用示例权重。ReLU 将第 3 个数从 −1 变成 0，其余三个数保持不变。</p>
 </main>
-
-<template id=example>
-  <section class="ui-stack ui-center">
-    <h2><span class=ui-badge data-token>苹果</span></h2>
-    <div class=ui-stack data-tight>
-      <svg class=ui-diagram data-flow height=112>
-        <text class=hint x="50%" y="10">输入向量 · 2 维</text>
-        <g data-tone=slate>
-          <rect x="10%" y="26" width="30%" height="32" rx="8"/>
-          <rect x="60%" y="26" width="30%" height="32" rx="8"/>
-          <text class=title x="25%" y="43"></text>
-          <text class=title x="75%" y="43"></text>
-        </g>
-        <g data-links stroke-width="2"></g>
-      </svg>
-      <div class=ui-inline data-even role=group aria-label="SwiGLU 隐藏向量"></div>
-      <svg class=ui-diagram data-flow height=122>
-        <g data-links stroke-width="2"></g>
-        <g class=edge>
-          <line x1="25%" x2="25%" y1="52" y2="65"/>
-          <line x1="75%" x2="75%" y1="52" y2="65"/>
-        </g>
-        <rect x="25%" y="28" width="24" height="24" rx="12" transform="translate(-12 0)"/>
-        <rect x="75%" y="28" width="24" height="24" rx="12" transform="translate(-12 0)"/>
-        <text x="25%" y="41">+</text>
-        <text x="75%" y="41">+</text>
-        <g data-tone=slate>
-          <rect x="10%" y="65" width="30%" height="32" rx="8"/>
-          <rect x="60%" y="65" width="30%" height="32" rx="8"/>
-          <text class=title x="25%" y="82"></text>
-          <text class=title x="75%" y="82"></text>
-        </g>
-        <text class=hint x="50%" y="113">输出向量 · 2 维</text>
-      </svg>
-    </div>
-    <div class="ui-stack ui-detail" data-tight aria-live=polite>
-      <strong></strong>
-      <span></span>
-    </div>
-  </section>
-</template>
-
-<script type=module>
-  import { tokenTone } from "/ui/tokens.js";
-
-  const silu = x => x / (1 + Math.exp(-x));
-  const format = x => x.toFixed(2).replace("-", "−");
-
-  function example(before, after, a, b) {
-    const panel = document.getElementById("example").content.firstElementChild.cloneNode(true);
-    document.getElementById("examples").append(panel);
-    const apple = panel.querySelector("[data-token]");
-    apple.dataset.tone = tokenTone(apple.textContent);
-    apple.before(before);
-    apple.after(after);
-
-    const features = [
-      { name: "h₁", value: a * silu(a - b), formula: "a × SiLU(a − b)" },
-      { name: "h₂", value: a * silu(a + b), formula: "a × SiLU(a + b)" },
-      { name: "h₃", value: b * silu(b - a), formula: "b × SiLU(b − a)" },
-      { name: "h₄", value: b * silu(a + b), formula: "b × SiLU(a + b)" },
-    ];
-    const [h1, h2, h3, h4] = features.map(f => f.value);
-    const values = [`a = ${a}`, `b = ${b}`, format(h1 + h2), format(h3 + h4)];
-    panel.querySelectorAll(".title").forEach((node, i) => node.textContent = values[i]);
-
-    const [up, down] = panel.querySelectorAll("[data-links]");
-    const buttons = panel.querySelector("[role=group]");
-    features.forEach(({ name, value }, i) => {
-      const x = 12.5 + i * 25;
-      up.insertAdjacentHTML("beforeend", `
-        <g>
-          <line x1="25%" y1="58" x2="${x}%" y2="112"/>
-          <line x1="75%" y1="58" x2="${x}%" y2="112"/>
-        </g>`);
-      down.insertAdjacentHTML("beforeend", `
-        <line x1="${x}%" y1="0" x2="${i < 2 ? 25 : 75}%" y2="40"/>`);
-      const button = document.createElement("button");
-      button.className = "ui-badge ui-pair";
-      button.dataset.cell = "";
-      button.dataset.tone = "cyan";
-      button.innerHTML = `<span>${name}</span><span>${format(value)}</span>`;
-      button.setAttribute("aria-label", `隐藏特征 ${name}，${format(value)}`);
-      button.onclick = () => select(i);
-      buttons.append(button);
-    });
-
-    return index => {
-      features.forEach((_, i) => {
-        buttons.children[i].setAttribute("aria-pressed", i === index);
-        for (const paths of [up, down]) {
-          paths.children[i].setAttribute("class", i === index ? "accent" : "edge");
-        }
-      });
-      const { name, formula, value } = features[index];
-      panel.querySelector("strong").textContent = `${name} = ${formula}`;
-      const expression = formula.replaceAll("a", a).replaceAll("b", b);
-      panel.querySelector(".ui-detail span").textContent = `${expression} ≈ ${format(value)}`;
-    };
-  }
-
-  const fruit = example("我喜欢", "", 2, 1);
-  const brand = example("我使用", "手机", 1, 2);
-  function select(i) {
-    fruit(i);
-    brand(i);
-  }
-  select(0);
-</script>
 </body>
 </html>
